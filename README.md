@@ -1,4 +1,8 @@
-# Twurker (menu bar app)
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Twurker icon">
+</p>
+
+# Twurker
 
 Twurker (short for Twitch lurker) supports your favorite Twitch streamers: it checks whether they're
 live, opens their stream automatically, and closes it when the stream ends.
