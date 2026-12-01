@@ -20,7 +20,7 @@ It never chats. When the stream ends, it closes that window and goes back to wai
 - **Right-click** (or Control/Option-click) opens the menu, which has:
   - each streamer's status (click one to open their stream window yourself)
   - Turn Polling On/Off and Check Now
-  - **About Twurker…** (version and credits), **Settings…** and **Quit**
+  - **Settings…**, **About Twurker** (version and credits) and **Quit Twurker**
 - **Settings:**
   - streamers list: add by name or twitch.tv link, remove with ⊖
   - **Sign In…** to Twitch, so you're counted as a logged-in viewer

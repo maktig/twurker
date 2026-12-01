@@ -94,8 +94,9 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(action("Check Now", #selector(checkNow)))
 
         menu.addItem(.separator())
-        menu.addItem(action("About Twurker…", #selector(showAbout)))
         menu.addItem(action("Settings…", #selector(showSettings), key: ","))
+        menu.addItem(action("About Twurker", #selector(showAbout)))
+        menu.addItem(.separator())
         menu.addItem(action("Quit Twurker", #selector(quit), key: "q"))
         return menu
     }

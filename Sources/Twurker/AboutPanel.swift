@@ -31,7 +31,7 @@ enum AboutPanel {
             if let link, let url = URL(string: link) { attributes[.link] = url }
             text.append(NSAttributedString(string: string, attributes: attributes))
         }
-        add("Twurker (short for Twitch lurker) supports your favorite Twitch streamers: it checks whether they're live, opens their stream automatically, and closes it when the stream ends.\n\n")
+        add("Twurker, short for Twitch lurker, is a macOS menu bar app that checks to see when your favorite Twitch streamers are live and automatically launches their stream\n\n")
         add("Created by Shawn Hurd\n")
         add("shawn@northerncold.net", link: "mailto:shawn@northerncold.net")
         add("\n\nThis application is open source on GitHub\n")
