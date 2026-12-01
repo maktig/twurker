@@ -120,7 +120,7 @@ final class ScheduleTests: XCTestCase {
     }
 
     func testJitterCappedAtFiveMinutes() {
-        XCTAssertEqual(Schedule.jitterSpread(for: PollFrequency.hour2.seconds), 300)
+        XCTAssertEqual(Schedule.jitterSpread(for: PollFrequency.hour1.seconds), 300)
         XCTAssertEqual(Schedule.jitterSpread(for: PollFrequency.min5.seconds), 30)
     }
 

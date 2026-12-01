@@ -93,18 +93,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(action(model.isActive ? "Turn Polling Off" : "Turn Polling On", #selector(togglePolling)))
         menu.addItem(action("Check Now", #selector(checkNow)))
 
-        let freqItem = NSMenuItem(title: "Polling Frequency", action: nil, keyEquivalent: "")
-        let sub = NSMenu()
-        for f in PollFrequency.allCases {
-            let mi = NSMenuItem(title: f.title, action: #selector(setFrequency(_:)), keyEquivalent: "")
-            mi.target = self
-            mi.tag = f.rawValue
-            mi.state = f == model.frequency ? .on : .off
-            sub.addItem(mi)
-        }
-        freqItem.submenu = sub
-        menu.addItem(freqItem)
-
         menu.addItem(.separator())
         menu.addItem(action("About Twurker…", #selector(showAbout)))
         menu.addItem(action("Settings…", #selector(showSettings), key: ","))
@@ -136,10 +124,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func showAbout() { AboutPanel.show() }
     @objc private func showSettings() { openSettings() }
     @objc private func quit() { NSApp.terminate(nil) }
-
-    @objc private func setFrequency(_ sender: NSMenuItem) {
-        if let f = PollFrequency(rawValue: sender.tag) { model.frequency = f }
-    }
 
     @objc private func openChannel(_ sender: NSMenuItem) {
         if let c = sender.representedObject as? String { model.windows.open(c) }

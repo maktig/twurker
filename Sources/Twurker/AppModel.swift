@@ -69,7 +69,8 @@ final class AppModel: ObservableObject {
             Key.startMinimized: false,
         ])
         channels = defaults.stringArray(forKey: Key.channels) ?? []
-        frequency = PollFrequency(rawValue: defaults.integer(forKey: Key.frequency)) ?? .min30
+        let minutes = min(defaults.integer(forKey: Key.frequency), PollFrequency.hour1.rawValue)  // older builds offered 2 hours
+        frequency = PollFrequency(rawValue: minutes) ?? .min30
         startAtLogin = defaults.bool(forKey: Key.startAtLogin)
         activateOnLaunch = defaults.bool(forKey: Key.activateOnLaunch)
         startMinimized = defaults.bool(forKey: Key.startMinimized)

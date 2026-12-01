@@ -20,14 +20,13 @@ It never chats. When the stream ends, it closes that window and goes back to wai
 - **Right-click** (or Control/Option-click) opens the menu, which has:
   - each streamer's status (click one to open their stream window yourself)
   - Turn Polling On/Off and Check Now
-  - **Polling Frequency**: 5, 10, 15, 30 minutes, 1 hour or 2 hours. Each check gets ±10% random jitter, capped at ±5 minutes.
   - **About Twurker…** (version and credits), **Settings…** and **Quit**
 - **Settings:**
   - streamers list: add by name or twitch.tv link, remove with ⊖
   - **Sign In…** to Twitch, so you're counted as a logged-in viewer
-  - Polling frequency
-  - **Start at Login** (on by default)
-  - **Activate on Launch** (on by default)
+  - **Polling frequency**: 5, 10, 15 or 30 minutes, or 1 hour. Each check gets ±10% random jitter, capped at ±5 minutes.
+  - **Start at login** (on by default)
+  - **Activate on launch** (on by default)
   - **Start stream windows minimized** (off by default): windows opened automatically go to the Dock after about 3 seconds. Opening a stream from the menu always shows the window.
 
 ## How it behaves

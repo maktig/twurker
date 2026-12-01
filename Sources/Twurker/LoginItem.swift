@@ -1,7 +1,7 @@
 import Foundation
 import ServiceManagement
 
-/// "Start at Login" via the macOS 13+ login item API (shows up in
+/// "Start at login" via the macOS 13+ login item API (shows up in
 /// System Settings > General > Login Items).
 enum LoginItem {
     static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }

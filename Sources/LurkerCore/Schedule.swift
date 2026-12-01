@@ -1,14 +1,13 @@
 import Foundation
 
 public enum PollFrequency: Int, CaseIterable, Sendable, Identifiable {
-    case min5 = 5, min10 = 10, min15 = 15, min30 = 30, hour1 = 60, hour2 = 120
+    case min5 = 5, min10 = 10, min15 = 15, min30 = 30, hour1 = 60
 
     public var id: Int { rawValue }
     public var seconds: TimeInterval { TimeInterval(rawValue) * 60 }
     public var title: String {
         switch self {
         case .hour1: return "1 hour"
-        case .hour2: return "2 hours"
         default: return "\(rawValue) minutes"
         }
     }

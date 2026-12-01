@@ -34,7 +34,10 @@ struct SettingsView: View {
                     }
                 }
                 HStack {
-                    TextField("Add streamer (name or twitch.tv link)", text: $newChannel)
+                    // Prompt with a hidden label: a visible label gets truncated at this width.
+                    TextField("Add streamer (Twitch username)", text: $newChannel,
+                              prompt: Text("Add streamer (Twitch username)"))
+                        .labelsHidden()
                         .onSubmit(add)
                     Button("Add", action: add)
                         .disabled(newChannel.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -43,7 +46,7 @@ struct SettingsView: View {
                     Text(addError).font(.caption).foregroundStyle(.red)
                 }
             } header: {
-                Text("Streamers to lurk")
+                Text("My favorite Twitch streamers")
             }
 
             Section {
@@ -73,8 +76,12 @@ struct SettingsView: View {
                         Text(f.title).tag(f)
                     }
                 }
-                Toggle("Start at Login", isOn: $model.startAtLogin)
-                Toggle("Activate on Launch", isOn: $model.activateOnLaunch)
+                Toggle(isOn: $model.startAtLogin) {
+                    InfoLabel("Start at login", info: "Automatically start the app when your computer starts")
+                }
+                Toggle(isOn: $model.activateOnLaunch) {
+                    InfoLabel("Activate on launch", info: "Automatically turns on polling when the app starts")
+                }
                 Toggle("Start stream windows minimized", isOn: $model.startMinimized)
             } header: {
                 Text("General")
@@ -95,6 +102,27 @@ struct SettingsView: View {
         } else {
             addError = nil
             newChannel = ""
+        }
+    }
+}
+
+/// A setting's name with an info icon that explains it on hover.
+private struct InfoLabel: View {
+    let title: String
+    let info: String
+
+    init(_ title: String, info: String) {
+        self.title = title
+        self.info = info
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(title)
+            Image(systemName: "info.circle")
+                .foregroundStyle(.secondary)
+                .help(info)
+                .accessibilityLabel(info)
         }
     }
 }
