@@ -68,6 +68,9 @@ struct SettingsView: View {
             } footer: {
                 Text("Signing in happens on twitch.tv inside this app. Your password is never stored by Twurker. The app never sends chat messages.")
                     .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
             }
 
             Section {
@@ -88,6 +91,9 @@ struct SettingsView: View {
             } footer: {
                 Text("While a stream is live, it's re-checked every few minutes so the window closes soon after the stream ends.")
                     .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
             }
         }
         .formStyle(.grouped)
