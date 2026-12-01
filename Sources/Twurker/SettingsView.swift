@@ -17,21 +17,10 @@ struct SettingsView: View {
                 if model.channels.isEmpty {
                     Text("No streamers yet.").foregroundStyle(.secondary)
                 }
-                ForEach(model.channels, id: \.self) { channel in
-                    HStack {
-                        Image(systemName: model.status(of: channel).hasPrefix("online") ? "dot.radiowaves.left.and.right" : "person.crop.circle")
-                            .foregroundStyle(model.status(of: channel).hasPrefix("online") ? .green : .secondary)
-                        Text(channel)
-                        Spacer()
-                        Text(model.status(of: channel)).foregroundStyle(.secondary).font(.caption)
-                        Button {
-                            model.removeChannel(channel)
-                        } label: {
-                            Image(systemName: "minus.circle.fill").foregroundStyle(.red)
-                        }
-                        .buttonStyle(.borderless)
-                        .help("Remove \(channel)")
-                    }
+                if model.channels.count <= Self.maxVisibleRows {
+                    ForEach(model.channels, id: \.self) { streamerRow($0) }
+                } else {
+                    scrollingStreamers
                 }
                 HStack {
                     // Prompt with a hidden label: a visible label gets truncated at this width.
@@ -99,6 +88,52 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Longer lists scroll instead of making the window taller.
+    private static let maxVisibleRows = 10
+    private static let rowHeight: CGFloat = 37
+
+    private var scrollingStreamers: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(model.channels, id: \.self) { channel in
+                        VStack(spacing: 0) {
+                            streamerRow(channel)
+                                .frame(height: Self.rowHeight - 1)
+                                .padding(.trailing, 14)  // keeps the scroll bar off the remove buttons
+                            Divider().opacity(channel == model.channels.last ? 0 : 1)
+                        }
+                        .id(channel)
+                    }
+                }
+            }
+            .scrollIndicators(.visible)
+            .frame(height: Self.rowHeight * CGFloat(Self.maxVisibleRows) - 1)
+            .padding(.vertical, -10)  // cancel the form row's own padding
+            .onChange(of: model.channels) { [old = model.channels] new in
+                // Show a streamer that was just added at the end.
+                if new.count > old.count, let last = new.last { proxy.scrollTo(last, anchor: .bottom) }
+            }
+        }
+    }
+
+    private func streamerRow(_ channel: String) -> some View {
+        HStack {
+            Image(systemName: model.status(of: channel).hasPrefix("online") ? "dot.radiowaves.left.and.right" : "person.crop.circle")
+                .foregroundStyle(model.status(of: channel).hasPrefix("online") ? .green : .secondary)
+            Text(channel)
+            Spacer()
+            Text(model.status(of: channel)).foregroundStyle(.secondary).font(.caption)
+            Button {
+                model.removeChannel(channel)
+            } label: {
+                Image(systemName: "minus.circle.fill").foregroundStyle(.red)
+            }
+            .buttonStyle(.borderless)
+            .help("Remove \(channel)")
+        }
     }
 
     private func add() {
