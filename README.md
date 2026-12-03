@@ -40,6 +40,28 @@ It never chats. When the stream ends, it closes that window and goes back to wai
 - **One copy only:** launching a second copy quits it immediately.
 - **Sign-in storage:** your sign-in lives in the app's own WebKit cookie store, which the stream windows share. The app never sees or stores your password.
 
+## Download
+
+Get the latest **Twurker .dmg** (or .zip) from the [Releases page](https://github.com/maktig/twurker/releases/latest).
+Open the .dmg and drag **Twurker** into Applications. It needs macOS 13 or later and runs on Apple Silicon and Intel Macs.
+
+### Opening an unsigned app
+
+Twurker isn't notarized by Apple, so macOS blocks it the first time you open it. To allow it once:
+
+1. Open Twurker from Applications. When macOS says it can't be opened, click **Done** (or **OK**).
+2. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the Twurker message. Confirm with your password.
+
+On macOS 14 or earlier you can instead right-click (or Control-click) Twurker in Applications and choose **Open**.
+
+Or remove the download quarantine flag in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Twurker.app
+```
+
+After that it opens normally.
+
 ## Build & install
 
 You need the Xcode command line tools (`xcode-select --install`) or Xcode, and macOS 13 or later.
@@ -57,6 +79,17 @@ swift scripts/make_icon.swift
 ```
 
 The first launch registers the app as a login item. You'll see it in System Settings → General → Login Items.
+
+### Releasing
+
+Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit to `main`, then:
+
+```bash
+bash release.sh             # builds a universal app, makes the .zip and .dmg, tags and publishes
+bash release.sh --dry-run   # packages into build/release/ without tagging or publishing
+```
+
+It needs the GitHub CLI (`gh`) signed in.
 
 ### Tests
 
