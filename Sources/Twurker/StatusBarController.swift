@@ -27,14 +27,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func refreshIcon() {
-        let live = model.channels.contains { model.states[$0]?.watching == true }
         let image = MenuBarGlyph.image(active: model.isActive)
         image.accessibilityDescription = "Twurker"
         item.button?.image = image
-        var tip = model.isActive ? "Twurker: polling" : "Twurker: paused"
-        if live { tip += " (lurking a live stream)" }
-        tip += "\nClick to turn polling \(model.isActive ? "off" : "on"). Right-click for the menu."
-        item.button?.toolTip = tip
+        item.button?.toolTip = model.isActive
+            ? "Twurker: polling on\nClick to turn polling off. Right-click for the menu."
+            : "Twurker: polling off\nClick to turn polling on. Right-click for the menu."
     }
 
     @objc private func clicked(_ sender: Any?) {
