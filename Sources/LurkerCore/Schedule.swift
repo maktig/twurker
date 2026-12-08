@@ -15,9 +15,10 @@ public enum PollFrequency: Int, CaseIterable, Sendable, Identifiable {
 
 public enum Schedule {
     /// How often to re-check while a stream is live (to notice when it ends).
-    public static let liveInterval: TimeInterval = 150
-    /// Delay before the second "offline" check that confirms a stream ended.
-    public static let confirmInterval: TimeInterval = 75
+    public static let liveInterval: TimeInterval = 60
+    /// Delay before the second "offline" check that confirms a stream ended,
+    /// so an ended stream's tab closes a minute or two after it goes offline.
+    public static let confirmInterval: TimeInterval = 45
     /// Retry delay after a failed check, when nothing is live.
     public static let errorRetry: TimeInterval = 300
 

@@ -14,6 +14,12 @@ final class AppModel: ObservableObject {
         static let startAtLogin = "startAtLogin"
         static let activateOnLaunch = "activateOnLaunch"
         static let startMinimized = "startMinimized"
+        static let muteNewStreams = "muteNewStreams"
+        static let quality = "streamQuality"
+        static let autoWhenViewed = "autoQualityWhenViewed"
+        static let notifyLive = "notifyLive"
+        static let channelPrefs = "channelPrefs"
+        static let watchLog = "watchLog"
         static let launchedBefore = "launchedBefore"
     }
 
@@ -48,6 +54,33 @@ final class AppModel: ObservableObject {
         didSet { defaults.set(startMinimized, forKey: Key.startMinimized) }
     }
 
+    @Published var muteNewStreams: Bool {
+        didSet { defaults.set(muteNewStreams, forKey: Key.muteNewStreams) }
+    }
+
+    @Published var quality: StreamQuality {
+        didSet { defaults.set(quality.rawValue, forKey: Key.quality) }
+    }
+
+    /// Tabs start at `quality`, then switch to Auto once you activate them.
+    @Published var autoWhenViewed: Bool {
+        didSet { defaults.set(autoWhenViewed, forKey: Key.autoWhenViewed) }
+    }
+
+    @Published var notifyLive: Bool {
+        didSet {
+            defaults.set(notifyLive, forKey: Key.notifyLive)
+            if notifyLive { notifier.requestPermission() }
+        }
+    }
+
+    /// Per-streamer settings; streamers left at the defaults aren't stored.
+    @Published private(set) var channelPrefs: [String: ChannelPrefs] {
+        didSet {
+            if let data = try? JSONEncoder().encode(channelPrefs) { defaults.set(data, forKey: Key.channelPrefs) }
+        }
+    }
+
     @Published private(set) var isActive = false
     @Published private(set) var states: [String: ChannelState] = [:]
     @Published private(set) var lastChecked: Date?
@@ -55,6 +88,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var checking = false
 
     let windows = StreamWindowManager()
+    private let notifier = LiveNotifier()
+    private var watchLog = WatchLog()
+    private var watchTask: Task<Void, Never>?
     private let checker: LiveChecking = PageLiveChecker()
     private var pollTask: Task<Void, Never>?
     private var rng = SystemRandomNumberGenerator()
@@ -67,6 +103,10 @@ final class AppModel: ObservableObject {
             Key.startAtLogin: true,
             Key.activateOnLaunch: true,
             Key.startMinimized: false,
+            Key.muteNewStreams: false,
+            Key.quality: StreamQuality.auto.rawValue,
+            Key.autoWhenViewed: true,
+            Key.notifyLive: true,
         ])
         channels = defaults.stringArray(forKey: Key.channels) ?? []
         let minutes = min(defaults.integer(forKey: Key.frequency), PollFrequency.hour1.rawValue)  // older builds offered 2 hours
@@ -74,7 +114,20 @@ final class AppModel: ObservableObject {
         startAtLogin = defaults.bool(forKey: Key.startAtLogin)
         activateOnLaunch = defaults.bool(forKey: Key.activateOnLaunch)
         startMinimized = defaults.bool(forKey: Key.startMinimized)
+        muteNewStreams = defaults.bool(forKey: Key.muteNewStreams)
+        quality = StreamQuality(rawValue: defaults.string(forKey: Key.quality) ?? "") ?? .auto
+        autoWhenViewed = defaults.bool(forKey: Key.autoWhenViewed)
+        notifyLive = defaults.bool(forKey: Key.notifyLive)
+        channelPrefs = defaults.data(forKey: Key.channelPrefs)
+            .flatMap { try? JSONDecoder().decode([String: ChannelPrefs].self, from: $0) } ?? [:]
+        watchLog = defaults.data(forKey: Key.watchLog)
+            .flatMap { try? JSONDecoder().decode(WatchLog.self, from: $0) } ?? WatchLog()
         windows.onUserClosed = { [weak self] _ in self?.objectWillChange.send() }
+        windows.onChange = { [weak self] in self?.objectWillChange.send() }
+        notifier.onWatch = { [weak self] channel in
+            NSApp.activate(ignoringOtherApps: true)
+            self?.openStream(channel)
+        }
     }
 
     // MARK: lifecycle
@@ -85,11 +138,17 @@ final class AppModel: ObservableObject {
         }
         // Keep the login item in sync with the checkbox (registering is idempotent).
         if startAtLogin { LoginItem.set(enabled: true) }
+        notifier.setUp()
+        if notifyLive { notifier.requestPermission() }
+        watchLog.prune(now: Date(), calendar: .current)
+        startWatchClock()
         if activateOnLaunch { setActive(true) }
     }
 
     func shutdown() {
         pollTask?.cancel()
+        watchTask?.cancel()
+        saveWatchLog()
         windows.closeAll()
     }
 
@@ -134,6 +193,64 @@ final class AppModel: ObservableObject {
         channels.removeAll { $0 == name }
     }
 
+    /// Opens a streamer's tab using their settings (sound, quality).
+    func openStream(_ channel: String, minimized: Bool = false) {
+        let p = prefs(for: channel)
+        windows.open(channel, options: TabOptions(
+            minimized: minimized,
+            muted: p.startsMuted(muteNewStreams: muteNewStreams),
+            quality: p.quality(default: quality),
+            autoWhenViewed: autoWhenViewed
+        ))
+    }
+
+    // MARK: per-streamer settings
+
+    func prefs(for channel: String) -> ChannelPrefs { channelPrefs[channel] ?? ChannelPrefs() }
+
+    func setPrefs(_ new: ChannelPrefs, for channel: String) {
+        let old = prefs(for: channel)
+        channelPrefs[channel] = new.isDefault ? nil : new
+        // Apply sound and quality changes to a tab that's already open.
+        if new.mute != old.mute, new.mute != .useDefault {
+            windows.setMuted(channel, new.mute == .muted)
+        }
+        if new.quality != old.quality {
+            windows.setQuality(channel, new.quality(default: quality))
+        }
+    }
+
+    // MARK: watch time
+
+    /// Seconds each streamer's tab has been open this week (weeks start on your Mac's first weekday).
+    func watchTimeThisWeek(_ channel: String) -> TimeInterval {
+        watchLog.weekTotal(channel: channel, now: Date(), calendar: .current)
+    }
+
+    /// Adds up open-tab time once a minute. Gaps longer than two minutes (the Mac slept) aren't counted.
+    private func startWatchClock() {
+        watchTask?.cancel()
+        watchTask = Task { [weak self] in
+            var last = Date()
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 60 * 1_000_000_000)
+                guard let self else { return }
+                let now = Date()
+                let elapsed = now.timeIntervalSince(last)
+                last = now
+                guard elapsed <= 120 else { continue }
+                let open = self.windows.openChannels
+                guard !open.isEmpty else { continue }
+                for c in open { self.watchLog.add(elapsed, channel: c, at: now, calendar: .current) }
+                self.saveWatchLog()
+            }
+        }
+    }
+
+    private func saveWatchLog() {
+        if let data = try? JSONEncoder().encode(watchLog) { defaults.set(data, forKey: Key.watchLog) }
+    }
+
     func status(of channel: String) -> String {
         guard isActive else { return "paused" }
         guard let st = states[channel], let last = st.lastResult else {
@@ -141,7 +258,8 @@ final class AppModel: ObservableObject {
         }
         if st.confirmingOffline { return "offline, confirming…" }
         if st.watching {
-            return windows.isOpen(channel) ? "online" : "online (window closed)"
+            guard windows.isOpen(channel) else { return prefs(for: channel).autoOpen ? "online (tab closed)" : "online" }
+            return windows.isMuted(channel) ? "online (muted)" : "online"
         }
         return last ? "online" : "offline"
     }
@@ -152,6 +270,7 @@ final class AppModel: ObservableObject {
         for removed in Set(old).subtracting(channels) {
             windows.close(removed)
             states.removeValue(forKey: removed)
+            channelPrefs.removeValue(forKey: removed)
         }
         if isActive && !Set(channels).subtracting(old).isEmpty { restartPolling() }
     }
@@ -200,7 +319,10 @@ final class AppModel: ObservableObject {
             let action = st.update(live: result, windowOpen: windows.isOpen(c))
             states[c] = st
             switch action {
-            case .open: windows.open(c, minimized: startMinimized)
+            case .open:
+                let autoOpen = prefs(for: c).autoOpen
+                if autoOpen { openStream(c, minimized: startMinimized) }
+                if notifyLive { notifier.postLive(c, opened: autoOpen) }
             case .close: windows.close(c)
             case .none: break
             }

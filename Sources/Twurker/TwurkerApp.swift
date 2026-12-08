@@ -20,7 +20,10 @@ enum TwurkerApp {
         let main = NSMenu()
         func add(_ title: String, _ entries: [(String, Selector, String)]) {
             let menu = NSMenu(title: title)
-            for (name, sel, key) in entries { menu.addItem(withTitle: name, action: sel, keyEquivalent: key) }
+            for (name, sel, key) in entries {
+                let item = menu.addItem(withTitle: name, action: sel, keyEquivalent: key.lowercased())
+                if key != key.lowercased() { item.keyEquivalentModifierMask = [.command, .shift] }
+            }
             let item = NSMenuItem()
             item.submenu = menu
             main.addItem(item)
@@ -35,6 +38,19 @@ enum TwurkerApp {
             ("Paste", #selector(NSText.paste(_:)), "v"),
             ("Select All", #selector(NSText.selectAll(_:)), "a"),
         ])
+        add("Window", [
+            ("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
+            ("Mute Tab", #selector(StreamWindowManager.toggleStreamMute(_:)), "M"),
+            ("Show Previous Tab", #selector(NSWindow.selectPreviousTab(_:)), "{"),
+            ("Show Next Tab", #selector(NSWindow.selectNextTab(_:)), "}"),
+            ("Move Tab to New Window", #selector(NSWindow.moveTabToNewWindow(_:)), ""),
+            ("Merge All Windows", #selector(NSWindow.mergeAllWindows(_:)), ""),
+        ])
+        if let window = main.items.last?.submenu {
+            let muteAll = NSMenuItem(title: "Mute All Tabs", action: #selector(StreamWindowManager.toggleMuteAll(_:)), keyEquivalent: "m")
+            muteAll.keyEquivalentModifierMask = [.command, .option, .shift]
+            window.insertItem(muteAll, at: 2)
+        }
         return main
     }
 }
@@ -75,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.title = "Twurker Settings"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
+            window.tabbingMode = .disallowed  // never tab in with stream windows
             window.center()
             settingsWindow = window
         }

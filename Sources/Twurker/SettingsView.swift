@@ -75,10 +75,38 @@ struct SettingsView: View {
                     InfoLabel("Activate on launch", info: "Automatically turns on polling when the app starts")
                 }
                 Toggle("Start stream windows minimized", isOn: $model.startMinimized)
+                Toggle(isOn: $model.notifyLive) {
+                    InfoLabel("Notify when a streamer goes live", info: "Shows a notification with a Watch button that opens the stream")
+                }
             } header: {
                 Text("General")
             } footer: {
-                Text("While a stream is live, it's re-checked every few minutes so the window closes soon after the stream ends.")
+                Text("While a stream is live, it's re-checked every minute so its tab closes a minute or two after the stream ends.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
+            }
+
+            Section {
+                Picker(selection: $model.quality) {
+                    ForEach(StreamQuality.allCases) { q in
+                        Text(q.title).tag(q)
+                    }
+                } label: {
+                    InfoLabel("Stream quality", info: "The quality new stream tabs start at. Lower quality uses less bandwidth while you lurk")
+                }
+                Toggle(isOn: $model.autoWhenViewed) {
+                    InfoLabel("Switch to Auto when I view a tab", info: "A tab stays at the quality above until you click into it, then switches to Auto")
+                }
+                .disabled(model.quality == .auto)
+                Toggle(isOn: $model.muteNewStreams) {
+                    InfoLabel("Mute new streams", info: "New stream tabs start muted. Unmute one with its speaker button")
+                }
+            } header: {
+                Text("Playback")
+            } footer: {
+                Text("Each streamer can have their own auto-open, sound and quality settings: click the sliders button next to their name.")
                     .font(.caption).foregroundStyle(.secondary)
                     .lineLimit(nil)
                     .multilineTextAlignment(.leading)
@@ -126,6 +154,7 @@ struct SettingsView: View {
             Text(channel)
             Spacer()
             Text(model.status(of: channel)).foregroundStyle(.secondary).font(.caption)
+            channelMenu(channel)
             Button {
                 model.removeChannel(channel)
             } label: {
@@ -134,6 +163,40 @@ struct SettingsView: View {
             .buttonStyle(.borderless)
             .help("Remove \(channel)")
         }
+    }
+
+    /// Per-streamer settings, plus this week's watch time.
+    private func channelMenu(_ channel: String) -> some View {
+        let prefs = model.prefs(for: channel)
+        func binding<T>(_ keyPath: WritableKeyPath<ChannelPrefs, T>) -> Binding<T> {
+            Binding(
+                get: { model.prefs(for: channel)[keyPath: keyPath] },
+                set: { value in
+                    var p = model.prefs(for: channel)
+                    p[keyPath: keyPath] = value
+                    model.setPrefs(p, for: channel)
+                }
+            )
+        }
+        return Menu {
+            Toggle("Open automatically when live", isOn: binding(\.autoOpen))
+            Picker("Sound", selection: binding(\.mute)) {
+                ForEach(ChannelMute.allCases) { Text($0.title).tag($0) }
+            }
+            Picker("Quality", selection: binding(\.quality)) {
+                Text("Use default (\(model.quality.title))").tag(StreamQuality?.none)
+                ForEach(StreamQuality.allCases) { Text($0.title).tag(StreamQuality?.some($0)) }
+            }
+            Divider()
+            Text("Watched this week: \(WatchLog.format(model.watchTimeThisWeek(channel)))")
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .foregroundStyle(prefs.isDefault ? Color.secondary : Color.accentColor)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(prefs.isDefault ? "Settings for \(channel)" : "Settings for \(channel) (customized)")
     }
 
     private func add() {

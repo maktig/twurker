@@ -51,6 +51,7 @@ final class TwitchAccount: NSObject, ObservableObject, WKNavigationDelegate, NSW
             defer: false
         )
         window.title = "Sign in to Twitch"
+        window.tabbingMode = .disallowed  // never tab in with stream windows
         window.contentView = web
         window.isReleasedWhenClosed = false
         window.delegate = self

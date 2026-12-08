@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twurker release notes</title>
+<style>
+  :root {
+    --bg: #f6f5f8; --card: #ffffff; --text: #1d1b22; --muted: #6b6775; --line: #e4e1ea;
+    --accent: #7c3aed; --new: #15803d; --changed: #1d4ed8; --fixed: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131117; --card: #1c1a22; --text: #ece9f2; --muted: #9a95a6; --line: #2d2a35;
+      --accent: #a78bfa; --new: #4ade80; --changed: #93c5fd; --fixed: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  header h1 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    position: sticky; top: 0; padding: 12px 0; background: var(--bg); z-index: 1;
+    border-bottom: 1px solid var(--line); margin-bottom: 20px;
+  }
+  label { color: var(--muted); font-size: 13px; }
+  select, input[type=search] {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  }
+  input[type=search] { flex: 1; min-width: 160px; }
+  .chips { display: flex; gap: 6px; }
+  .chip {
+    font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; padding: 4px 11px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  }
+  .chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+  article {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  article h2 { margin: 0; font-size: 20px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .date { color: var(--muted); font-size: 14px; font-weight: 400; }
+  .tag {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    border-radius: 6px; padding: 2px 7px; border: 1px solid currentColor; color: var(--accent);
+  }
+  .summary { color: var(--muted); margin: 6px 0 4px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 6px; }
+  h3.new { color: var(--new); } h3.changed { color: var(--changed); } h3.fixed { color: var(--fixed); }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  li b { font-weight: 600; }
+  kbd {
+    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--bg);
+  }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Twurker release notes</h1></header>
+  <p class="sub">What's new, changed and fixed in each version, newest first.</p>
+
+  <div class="controls">
+    <label for="version">Version</label>
+    <select id="version"></select>
+    <input type="search" id="search" placeholder="Search notes" aria-label="Search notes">
+    <div class="chips" role="group" aria-label="Show">
+      <button class="chip" data-kind="new" aria-pressed="true">New</button>
+      <button class="chip" data-kind="changed" aria-pressed="true">Changed</button>
+      <button class="chip" data-kind="fixed" aria-pressed="true">Fixed</button>
+    </div>
+  </div>
+
+  <div id="notes"></div>
+  <footer><a href="https://github.com/maktig/twurker/releases">Downloads on GitHub</a></footer>
+</main>
+
+<script>
+// Newest first. Each version: new / changed / fixed lists (HTML allowed for <b> and <kbd>).
+const RELEASES = [
+  {
+    version: "1.1.0",
+    date: "2026-12-08",
+    summary: "One window with a tab for every stream, per-tab sound controls, live notifications, quality settings and per-streamer settings.",
+    new: [
+      "<b>Tabbed stream window.</b> Every live stream opens as a tab in one Twurker window instead of a window of its own.",
+      "<b>Separate windows when you want them.</b> Drag a tab out to give that stream its own window, or drag it onto another window's tab bar to put it back. Right-click a tab for <b>Move Tab to New Window</b>.",
+      "<b>Merge Stream Windows</b> appears in the menu bar menu when streams are spread over more than one window.",
+      "<b>Per-tab mute.</b> Each tab has a speaker button that mutes or unmutes just that stream. The same button sits at the right of the title bar, and <kbd>⇧⌘M</kbd> toggles it.",
+      "<b>Mute All / Unmute All Streams</b> in the menu bar menu, also <kbd>⌥⇧⌘M</kbd> in a stream window.",
+      "<b>Live notifications.</b> A macOS notification when a streamer goes live, with a <b>Watch</b> button that opens the stream. Setting: Notify when a streamer goes live (on by default).",
+      "<b>Stream quality setting:</b> Auto, 1080p, 720p or 480p for new tabs.",
+      "<b>Switch to Auto when I view a tab</b> (on by default): a tab stays at the quality above until you click into it, then switches to Auto.",
+      "<b>Mute new streams</b> setting (off by default).",
+      "<b>Per-streamer settings</b> from the sliders button next to each streamer in Settings: open automatically when live, sound (default, always muted, always with sound) and quality.",
+      "<b>Watch Time This Week</b> in the menu bar menu shows how long each streamer's tab has been open since the week began. It's also in each streamer's settings menu.",
+      "<b>Release Notes</b> link in the About Twurker window, under the version, opens this page.",
+      "A new About Twurker window that fits its content, with no scrolling."
+    ],
+    changed: [
+      "<b>Ended streams close sooner.</b> A live stream is re-checked every minute (was every 2½ minutes), so its tab closes a minute or two after the stream ends.",
+      "Muting uses the same page mute as Safari's tab mute, so Twitch's own volume setting isn't changed.",
+      "Start stream windows minimized: if the Twurker window is already on screen, a new stream plays for a few seconds and then switches back to the tab you were watching.",
+      "A muted stream shows as <b>online (muted)</b> in the menu.",
+      "A streamer with auto-open turned off shows as <b>online</b> in the menu instead of “window closed”."
+    ],
+    fixed: [
+      "The Settings and Twitch sign-in windows never get pulled into the stream window's tabs."
+    ]
+  },
+  {
+    version: "1.0.1",
+    date: "2026-12-03",
+    summary: "Settings polish, a simpler menu and downloadable builds for Apple Silicon and Intel.",
+    new: [
+      "Info tooltips (ⓘ) on Settings that explain Start at login and Activate on launch.",
+      "<b>About Twurker</b> in the menu bar menu, with version, credits and a link to the source.",
+      "Universal build that runs on Apple Silicon and Intel Macs, with .dmg and .zip downloads on GitHub."
+    ],
+    changed: [
+      "Clearer Settings wording.",
+      "Polling frequency is 5, 10, 15 or 30 minutes, or 1 hour. The 2-hour option is gone, and a saved 2-hour setting becomes 1 hour.",
+      "Polling frequency moved out of the menu bar menu into Settings only.",
+      "The menu ends with Settings…, About Twurker, then Quit Twurker.",
+      "The streamer list scrolls once it has more than 10 streamers, instead of making Settings taller.",
+      "The menu bar icon's tooltip just says whether polling is on or off."
+    ],
+    fixed: [
+      "The note at the bottom of Settings wraps instead of being cut off."
+    ]
+  },
+  {
+    version: "1.0.0",
+    date: "2026-12-01",
+    summary: "First release: a menu bar app that lurks your favorite Twitch streamers.",
+    new: [
+      "Watches your streamers and opens a stream when it goes live, then closes it when the stream ends. It never chats.",
+      "Live check reads Twitch's structured live flag on the channel page and confirms it with the stream's preview image.",
+      "A stream closes only after two offline checks in a row, so a brief blip won't close it. If you close a stream yourself, it stays closed until that streamer's next stream.",
+      "Menu bar icon: left-click turns polling on or off, right-click opens the menu with each streamer's status (🟢 online, 🔴 offline).",
+      "Sign in to Twitch inside the app, so you're counted as a logged-in viewer. Your password is never stored by Twurker.",
+      "Settings: streamer list, polling frequency with random jitter, Start at login, Activate on launch, and Start stream windows minimized.",
+      "Clicks Twitch's “Start Watching” mature-content prompt for you, and nothing else.",
+      "Keeps the Mac from idle-sleeping while a stream is open, and checks again right after the Mac wakes.",
+      "Only one copy runs at a time."
+    ],
+    changed: [],
+    fixed: []
+  }
+];
+
+const KINDS = [["new", "New"], ["changed", "Changed"], ["fixed", "Fixed"]];
+const select = document.getElementById("version");
+const search = document.getElementById("search");
+const notes = document.getElementById("notes");
+const shown = { new: true, changed: true, fixed: true };
+
+RELEASES.forEach((r, i) => {
+  const o = document.createElement("option");
+  o.value = r.version;
+  o.textContent = r.version + (i === 0 ? " (latest)" : "");
+  select.appendChild(o);
+});
+const all = document.createElement("option");
+all.value = "all";
+all.textContent = "All versions";
+select.appendChild(all);
+
+const fromHash = decodeURIComponent(location.hash.replace(/^#v?/, ""));
+select.value = [...select.options].some(o => o.value === fromHash) ? fromHash : RELEASES[0].version;
+
+function plain(html) { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.toLowerCase(); }
+
+function render() {
+  const pick = select.value;
+  const q = search.value.trim().toLowerCase();
+  const list = pick === "all" ? RELEASES : RELEASES.filter(r => r.version === pick);
+  notes.innerHTML = "";
+  let any = false;
+  list.forEach((r, i) => {
+    const art = document.createElement("article");
+    const latest = r === RELEASES[0];
+    art.innerHTML = `<h2>Twurker ${r.version}<span class="date">${new Date(r.date + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</span>${latest ? '<span class="tag">Latest</span>' : ""}</h2>` +
+      (r.summary && !q ? `<p class="summary">${r.summary}</p>` : "");
+    let items = 0;
+    KINDS.forEach(([kind, title]) => {
+      if (!shown[kind]) return;
+      const entries = (r[kind] || []).filter(e => !q || plain(e).includes(q));
+      if (!entries.length) return;
+      items += entries.length;
+      art.insertAdjacentHTML("beforeend", `<h3 class="${kind}">${title}</h3><ul>${entries.map(e => `<li>${e}</li>`).join("")}</ul>`);
+    });
+    if (items) { notes.appendChild(art); any = true; }
+  });
+  if (!any) notes.innerHTML = '<p class="empty">No notes match.</p>';
+}
+
+select.addEventListener("change", () => {
+  history.replaceState(null, "", select.value === "all" ? "#all" : "#v" + select.value);
+  render();
+});
+search.addEventListener("input", render);
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+  shown[b.dataset.kind] = !shown[b.dataset.kind];
+  b.setAttribute("aria-pressed", String(shown[b.dataset.kind]));
+  render();
+}));
+render();
+</script>
+</body>
+</html>

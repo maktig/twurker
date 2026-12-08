@@ -129,7 +129,8 @@ final class ScheduleTests: XCTestCase {
         var s = ChannelState()
         _ = s.update(live: true, windowOpen: false)
         let d = Schedule.nextDelay(frequency: .hour1, states: [ChannelState(), s], anyUnknown: false, using: &rng)
-        XCTAssert(d >= 135 && d <= 165)
+        let spread = Schedule.jitterSpread(for: Schedule.liveInterval)
+        XCTAssert(d >= Schedule.liveInterval - spread && d <= Schedule.liveInterval + spread)
     }
 
     func testConfirmingOfflineUsesConfirmInterval() {

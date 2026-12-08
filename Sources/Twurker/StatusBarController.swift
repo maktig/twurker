@@ -83,8 +83,21 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             let mi = NSMenuItem(title: "\(dot) \(c): \(status)", action: #selector(openChannel(_:)), keyEquivalent: "")
             mi.target = self
             mi.representedObject = c
-            mi.toolTip = "Open twitch.tv/\(c) in a lurk window"
+            mi.toolTip = "Open twitch.tv/\(c) in a Twurker tab"
             menu.addItem(mi)
+        }
+
+        if model.windows.hasTabs {
+            menu.addItem(.separator())
+            let all = action(model.windows.allMuted ? "Unmute All Streams" : "Mute All Streams", #selector(toggleMuteAll), key: "m")
+            all.keyEquivalentModifierMask = [.command, .option, .shift]
+            menu.addItem(all)
+        }
+        if model.windows.windowCount > 1 {
+            menu.addItem(action("Merge Stream Windows", #selector(mergeWindows)))
+        }
+        if !model.channels.isEmpty {
+            menu.addItem(watchTimeItem())
         }
 
         menu.addItem(.separator())
@@ -97,6 +110,28 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(action("Quit Twurker", #selector(quit), key: "q"))
         return menu
+    }
+
+    /// "Watch Time This Week" submenu: how long each streamer's tab has been open since the week began.
+    private func watchTimeItem() -> NSMenuItem {
+        let item = NSMenuItem(title: "Watch Time This Week", action: nil, keyEquivalent: "")
+        let sub = NSMenu()
+        sub.autoenablesItems = false
+        let times = model.channels
+            .map { ($0, model.watchTimeThisWeek($0)) }
+            .filter { $0.1 >= 60 }
+            .sorted { $0.1 > $1.1 }
+        if times.isEmpty {
+            sub.addItem(disabled("Nothing watched yet this week"))
+        } else {
+            for (c, t) in times { sub.addItem(disabled("\(c): \(WatchLog.format(t))")) }
+            if times.count > 1 {
+                sub.addItem(.separator())
+                sub.addItem(disabled("Total: \(WatchLog.format(times.reduce(0) { $0 + $1.1 }))"))
+            }
+        }
+        item.submenu = sub
+        return item
     }
 
     private static let time: DateFormatter = {
@@ -118,6 +153,8 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         return mi
     }
 
+    @objc private func toggleMuteAll() { model.windows.toggleMuteAll(nil) }
+    @objc private func mergeWindows() { model.windows.mergeStreamWindows(nil) }
     @objc private func togglePolling() { model.setActive(!model.isActive) }
     @objc private func checkNow() { model.checkNow() }
     @objc private func showAbout() { AboutPanel.show() }
@@ -125,6 +162,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     @objc private func quit() { NSApp.terminate(nil) }
 
     @objc private func openChannel(_ sender: NSMenuItem) {
-        if let c = sender.representedObject as? String { model.windows.open(c) }
+        if let c = sender.representedObject as? String { model.openStream(c) }
     }
 }

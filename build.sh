@@ -40,6 +40,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Twurker"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp docs/changelog.html "$APP/Contents/Resources/changelog.html"
 # Ad-hoc signature: enough to run locally and register as a login item.
 codesign --force --sign - "$APP"
 echo "Built $APP"
