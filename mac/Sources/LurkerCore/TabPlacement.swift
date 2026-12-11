@@ -8,17 +8,23 @@ public enum TabPlacement {
         public let minimized: Bool
         /// Higher means used more recently.
         public let lastActive: Int
+        /// How many tabs the window holds.
+        public let tabs: Int
 
-        public init(minimized: Bool, lastActive: Int) {
+        public init(minimized: Bool, lastActive: Int, tabs: Int = 1) {
             self.minimized = minimized
             self.lastActive = lastActive
+            self.tabs = tabs
         }
     }
 
-    /// Index of the window the new tab should join, or nil when there is none (open a new window).
-    /// An on-screen window wins over one in the Dock; after that, the most recently used one.
+    /// A window with this many tabs is full: the next stream opens in a new window.
+    public static let maxTabsPerWindow = 5
+
+    /// Index of the window the new tab should join, or nil when there is none with room (open a
+    /// new window). An on-screen window wins over one in the Dock; after that, the most recently used one.
     public static func host(among candidates: [Candidate]) -> Int? {
-        candidates.indices.max { a, b in
+        candidates.indices.filter { candidates[$0].tabs < maxTabsPerWindow }.max { a, b in
             let x = candidates[a], y = candidates[b]
             if x.minimized != y.minimized { return x.minimized }
             return x.lastActive < y.lastActive

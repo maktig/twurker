@@ -1,0 +1,79 @@
+{
+  "_comment": "Labels shared by the macOS and Windows apps, so they always match. A value is either one string for both apps, or {\"mac\": ..., \"windows\": ...} where the platforms need different words. {name} is filled in by the app. Run shared/check-strings.sh after editing.",
+
+  "settings.title": "Twurker Settings",
+  "settings.notePrefix": "Note:",
+
+  "settings.streamers.header": "My Favorite Twitch Streamers",
+  "settings.streamers.empty": "No streamers yet.",
+  "settings.streamers.addHint": "Add Streamer (Twitch username or URL)",
+  "settings.streamers.add": "Add",
+  "settings.streamers.remove": "Remove {channel}",
+  "settings.streamers.settingsFor": "Settings for {channel}",
+  "settings.streamers.settingsForCustomized": "Settings for {channel} (customized)",
+
+  "settings.account.header": "Twitch Account",
+  "settings.account.signedIn": "Signed in as {username}",
+  "settings.account.signedInFallback": "Twitch user",
+  "settings.account.signedOut": "Not signed in. Streams play as a logged-out viewer.",
+  "settings.account.signIn": "Sign In…",
+  "settings.account.signOut": "Sign Out",
+  "settings.account.note": "Signing in happens on twitch.tv inside this app. Your password is never stored by Twurker. The app never sends chat messages.",
+
+  "settings.general.header": "General",
+  "settings.general.frequency": "Polling Frequency",
+  "settings.general.startAtLogin": "Start at login",
+  "settings.general.startAtLogin.info": {
+    "mac": "Automatically start the app when you log in to your Mac",
+    "windows": "Automatically start the app when you sign in to Windows"
+  },
+  "settings.general.activateOnLaunch": "Activate on launch",
+  "settings.general.activateOnLaunch.info": "Automatically turns on polling when the app starts",
+  "settings.general.startMinimized": "Start stream windows minimized",
+  "settings.general.startMinimized.info": {
+    "mac": "A stream opened automatically plays for a few seconds so it can start, then its window goes back to the Dock",
+    "windows": "A stream opened automatically plays for a few seconds so it can start, then its window goes back to the taskbar"
+  },
+  "settings.general.notifyLive": "Notify when a streamer goes live",
+  "settings.general.notifyLive.info": "Shows a notification with a Watch button that opens the stream",
+
+  "settings.playback.header": "Playback",
+  "settings.playback.quality": "Stream Quality",
+  "settings.playback.quality.info": "The quality new stream tabs start at. Lower quality uses less bandwidth while you lurk",
+  "settings.playback.autoWhenViewed": "Switch to Auto when I view a tab",
+  "settings.playback.autoWhenViewed.info": "A tab stays at the quality above until you click into it, then switches to Auto",
+  "settings.playback.muteNew": "Mute new streams",
+  "settings.playback.muteNew.info": "New stream tabs start muted. Unmute one with its speaker button",
+  "settings.playback.note": {
+    "mac": "Each streamer can have their own auto-open, sound and quality settings: click the sliders button next to their name.",
+    "windows": "Each streamer can have their own auto-open, sound and quality settings: click the gear button next to their name."
+  },
+
+  "streamer.autoOpen": "Open automatically when live",
+  "streamer.sound": "Sound",
+  "streamer.quality": "Quality",
+  "streamer.qualityDefault": "Use default ({quality})",
+  "streamer.watchedThisWeek": "Watched this week: {time}",
+
+  "menu.tooltip.on": "Twurker: polling on\nClick to turn polling off. Right-click for the menu.",
+  "menu.tooltip.off": "Twurker: polling off\nClick to turn polling on. Right-click for the menu.",
+  "menu.polling.off": "Polling: off",
+  "menu.polling.next": "Polling: on · next check {time}",
+  "menu.polling.checking": "Polling: on · checking…",
+  "menu.noStreamers": "No streamers. Add some in Settings…",
+  "menu.moreStreamers": "More Streamers",
+  "menu.openChannel": "Open twitch.tv/{channel} in a Twurker tab",
+  "menu.muteAll": "Mute All Streams",
+  "menu.unmuteAll": "Unmute All Streams",
+  "menu.mergeWindows": "Merge Stream Windows",
+  "menu.pollingOn": "Turn Polling On",
+  "menu.pollingOff": "Turn Polling Off",
+  "menu.checkNow": "Check Now",
+  "menu.settings": "Settings…",
+  "menu.about": "About Twurker",
+  "menu.quit": "Quit Twurker",
+  "menu.watchTime": "Watch Time This Week",
+  "menu.watchTime.none": "Nothing watched yet this week",
+  "menu.watchTime.total": "Total: {time}",
+  "menu.more": "More"
+}

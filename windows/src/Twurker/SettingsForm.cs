@@ -35,7 +35,7 @@ internal sealed class SettingsForm : Form
     {
         _model = model;
         _account = account;
-        Text = "Twurker Settings";
+        Text = L.T("settings.title");
         Icon = Ui.AppIcon(SystemInformation.IconSize);
         Font = Theme.UiFont();
         FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -201,7 +201,7 @@ internal sealed class SettingsForm : Form
     {
         var label = new TextLabel
         {
-            Text = text,
+            Text = $"{L.T("settings.notePrefix")} {text}",
             Font = Font,
             MaximumSize = new Size(Inner, 0),  // wrap, never truncate
             ForeColor = P.TextDim,
@@ -215,14 +215,14 @@ internal sealed class SettingsForm : Form
 
     private void BuildStreamers()
     {
-        var card = Section("My Favorite Twitch Streamers");
+        var card = Section(L.T("settings.streamers.header"));
         _list = new ScrollList { Margin = Padding.Empty, BackColor = P.Card, Step = S(RowHeight0) };
         card.Controls.Add(_list);
 
         _newChannel = new InputBox { Size = new Size(Inner - S(92), S(32)), Margin = Padding.Empty };
-        _newChannel.Box.Hint = "Add Streamer (Twitch username or URL)";
+        _newChannel.Box.Hint = L.T("settings.streamers.addHint");
         _newChannel.Box.Font = Font;
-        var add = new RoundButton { Text = "Add", Style = RoundButton.Kind.Accent, Enabled = false, Margin = new Padding(S(8), 0, 0, 0) };
+        var add = new RoundButton { Text = L.T("settings.streamers.add"), Style = RoundButton.Kind.Accent, Enabled = false, Margin = new Padding(S(8), 0, 0, 0) };
         add.Size = new Size(S(84), S(32));
         _newChannel.Box.TextChanged += (_, _) => add.Enabled = _newChannel.Box.Text.Trim().Length > 0;
         _newChannel.Box.KeyDown += (_, e) =>
@@ -243,7 +243,7 @@ internal sealed class SettingsForm : Form
 
     private void BuildAccount()
     {
-        var card = Section("Twitch Account");
+        var card = Section(L.T("settings.account.header"));
         var row = new Panel { Size = new Size(Inner, S(36)), Margin = Padding.Empty, BackColor = P.Card };
         _accountText = new TextLabel { Ellipsis = true, BackColor = P.Card };
         _accountButton = new RoundButton();
@@ -255,33 +255,31 @@ internal sealed class SettingsForm : Form
         row.Controls.Add(_accountText);
         row.Controls.Add(_accountButton);
         card.Controls.Add(row);
-        Footer(card, "Signing in happens on twitch.tv inside this app. Your password is never stored by Twurker. The app never sends chat messages.");
+        Footer(card, L.T("settings.account.note"));
     }
 
     private void BuildGeneral()
     {
-        var card = Section("General");
-        card.Controls.Add(DropdownRow("Polling Frequency", null,
+        var card = Section(L.T("settings.general.header"));
+        card.Controls.Add(DropdownRow(L.T("settings.general.frequency"), null,
             PollFrequencyInfo.All.Select(f => f.Title()).ToArray(),
             Array.IndexOf(PollFrequencyInfo.All, _model.Frequency),
             i => _model.Frequency = PollFrequencyInfo.All[i]));
-        card.Controls.Add(CheckRow(new RoundCheckBox(), "Start at login", "Automatically start the app when you sign in to Windows",
+        card.Controls.Add(CheckRow(new RoundCheckBox(), L.T("settings.general.startAtLogin"), L.T("settings.general.startAtLogin.info"),
             _model.StartAtLogin, v => _model.StartAtLogin = v));
-        card.Controls.Add(CheckRow(new RoundCheckBox(), "Activate on launch", "Automatically turns on polling when the app starts",
+        card.Controls.Add(CheckRow(new RoundCheckBox(), L.T("settings.general.activateOnLaunch"), L.T("settings.general.activateOnLaunch.info"),
             _model.ActivateOnLaunch, v => _model.ActivateOnLaunch = v));
-        card.Controls.Add(CheckRow(new RoundCheckBox(), "Start stream windows minimized",
-            "A stream opened automatically plays for a few seconds so it can start, then its window goes back to the taskbar",
+        card.Controls.Add(CheckRow(new RoundCheckBox(), L.T("settings.general.startMinimized"), L.T("settings.general.startMinimized.info"),
             _model.StartMinimized, v => _model.StartMinimized = v));
-        card.Controls.Add(CheckRow(new RoundCheckBox(), "Notify when a streamer goes live", "Shows a notification with a Watch button that opens the stream",
+        card.Controls.Add(CheckRow(new RoundCheckBox(), L.T("settings.general.notifyLive"), L.T("settings.general.notifyLive.info"),
             _model.NotifyLive, v => _model.NotifyLive = v));
-        Footer(card, "While a stream is live, it's re-checked every minute so its tab closes a minute or two after the stream ends.");
     }
 
     private void BuildPlayback()
     {
-        var card = Section("Playback");
+        var card = Section(L.T("settings.playback.header"));
         _autoWhenViewed = new RoundCheckBox();
-        card.Controls.Add(DropdownRow("Stream Quality", "The quality new stream tabs start at. Lower quality uses less bandwidth while you lurk",
+        card.Controls.Add(DropdownRow(L.T("settings.playback.quality"), L.T("settings.playback.quality.info"),
             StreamQualityInfo.All.Select(q => q.Title()).ToArray(),
             Array.IndexOf(StreamQualityInfo.All, _model.Quality),
             i =>
@@ -289,13 +287,12 @@ internal sealed class SettingsForm : Form
                 _model.Quality = StreamQualityInfo.All[i];
                 _autoWhenViewed.Enabled = _model.Quality != StreamQuality.Auto;
             }));
-        card.Controls.Add(CheckRow(_autoWhenViewed, "Switch to Auto when I view a tab",
-            "A tab stays at the quality above until you click into it, then switches to Auto",
+        card.Controls.Add(CheckRow(_autoWhenViewed, L.T("settings.playback.autoWhenViewed"), L.T("settings.playback.autoWhenViewed.info"),
             _model.AutoWhenViewed, v => _model.AutoWhenViewed = v));
         _autoWhenViewed.Enabled = _model.Quality != StreamQuality.Auto;
-        card.Controls.Add(CheckRow(new RoundCheckBox(), "Mute new streams", "New stream tabs start muted. Unmute one with its speaker button",
+        card.Controls.Add(CheckRow(new RoundCheckBox(), L.T("settings.playback.muteNew"), L.T("settings.playback.muteNew.info"),
             _model.MuteNewStreams, v => _model.MuteNewStreams = v));
-        Footer(card, "Each streamer can have their own auto-open, sound and quality settings: click the gear button next to their name.");
+        Footer(card, L.T("settings.playback.note"));
     }
 
     private Control CheckRow(RoundCheckBox box, string text, string? info, bool value, Action<bool> set)
@@ -373,7 +370,7 @@ internal sealed class SettingsForm : Form
         {
             content.Controls.Add(new TextLabel
             {
-                Text = "No streamers yet.",
+                Text = L.T("settings.streamers.empty"),
                 Font = Font,
                 ForeColor = P.TextDim,
                 BackColor = P.Card,
@@ -435,12 +432,12 @@ internal sealed class SettingsForm : Form
             menu.Closed += (_, _) => closedAt = Environment.TickCount64;
             menu.Show(gear, new Point(0, gear.Height + S(2)));
         };
-        _tips.SetToolTip(gear, $"Settings for {channel}");
+        _tips.SetToolTip(gear, L.T(_model.Prefs(channel).IsDefault ? "settings.streamers.settingsFor" : "settings.streamers.settingsForCustomized", ("channel", channel)));
         var remove = IconButton(Ui.GlyphRemove, width - S(34));
         remove.TextColor = Ui.Offline;  // the same red as an offline status dot
         // After the click finishes: removing rebuilds the list, which disposes this button.
         remove.Click += (_, _) => BeginInvoke(() => _model.RemoveChannel(channel));
-        _tips.SetToolTip(remove, $"Remove {channel}");
+        _tips.SetToolTip(remove, L.T("settings.streamers.remove", ("channel", channel)));
 
         row.Controls.AddRange([dot, name, statusLabel, gear, remove]);
         _rows.Add((channel, dot, statusLabel, gear));
@@ -460,23 +457,23 @@ internal sealed class SettingsForm : Form
     {
         var p = _model.Prefs(channel);
         var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem("Open automatically when live", null,
+        menu.Items.Add(new ToolStripMenuItem(L.T("streamer.autoOpen"), null,
             (_, _) => _model.SetPrefs(channel, p with { AutoOpen = !p.AutoOpen })) { Checked = p.AutoOpen, CheckOnClick = true });
 
-        var sound = new ToolStripMenuItem("Sound");
+        var sound = new ToolStripMenuItem(L.T("streamer.sound"));
         foreach (var m in ChannelMuteInfo.All)
             sound.DropDownItems.Add(new ToolStripMenuItem(m.Title(), null, (_, _) => _model.SetPrefs(channel, p with { Mute = m })) { Checked = p.Mute == m, CheckOnClick = true });
         menu.Items.Add(sound);
 
-        var quality = new ToolStripMenuItem("Quality");
-        quality.DropDownItems.Add(new ToolStripMenuItem($"Use default ({_model.Quality.Title()})", null,
+        var quality = new ToolStripMenuItem(L.T("streamer.quality"));
+        quality.DropDownItems.Add(new ToolStripMenuItem(L.T("streamer.qualityDefault", ("quality", _model.Quality.Title())), null,
             (_, _) => _model.SetPrefs(channel, p with { Quality = null })) { Checked = p.Quality is null, CheckOnClick = true });
         foreach (var q in StreamQualityInfo.All)
             quality.DropDownItems.Add(new ToolStripMenuItem(q.Title(), null, (_, _) => _model.SetPrefs(channel, p with { Quality = q })) { Checked = p.Quality == q, CheckOnClick = true });
         menu.Items.Add(quality);
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem($"Watched this week: {WatchLog.Format(_model.WatchTimeThisWeek(channel))}") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem(L.T("streamer.watchedThisWeek", ("time", WatchLog.Format(_model.WatchTimeThisWeek(channel))))) { Enabled = false });
         Theme.StyleMenu(menu);
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
         return menu;
@@ -528,18 +525,18 @@ internal sealed class SettingsForm : Form
         var row = _accountButton.Parent!;
         if (_account.IsSignedIn)
         {
-            _accountText.Text = $"Signed in as {_account.Username ?? "Twitch user"}";
+            _accountText.Text = L.T("settings.account.signedIn", ("username", _account.Username ?? L.T("settings.account.signedInFallback")));
             _accountText.ForeColor = P.SignedIn;
             _accountText.Font = Theme.UiFont(9f, FontStyle.Bold);
-            _accountButton.Text = "Sign Out";
+            _accountButton.Text = L.T("settings.account.signOut");
             _accountButton.Style = RoundButton.Kind.Standard;
         }
         else
         {
-            _accountText.Text = "Not signed in. Streams play as a logged-out viewer.";
+            _accountText.Text = L.T("settings.account.signedOut");
             _accountText.ForeColor = P.TextDim;
             _accountText.Font = Font;
-            _accountButton.Text = "Sign In…";
+            _accountButton.Text = L.T("settings.account.signIn");
             _accountButton.Style = RoundButton.Kind.Accent;
         }
         _accountButton.Size = _accountButton.GetPreferredSize(Size.Empty);

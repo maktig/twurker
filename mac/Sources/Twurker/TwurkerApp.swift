@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 // Plain AppKit entry point: a SwiftUI `Settings { EmptyView() }` placeholder scene is shown
@@ -59,6 +60,7 @@ enum TwurkerApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBar: StatusBarController?
     private var settingsWindow: NSWindow?
+    private var settingsResize: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Single instance: if another copy is already running, quit this one.
@@ -87,16 +89,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func showSettings() {
         if settingsWindow == nil {
             let view = SettingsView(model: AppModel.shared, account: TwitchAccount.shared)
-            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
-            window.title = "Twurker Settings"
+            let host = NSHostingController(rootView: view)
+            host.sizingOptions = []  // the window's height is set by fitSettingsWindow
+            let window = NSWindow(contentViewController: host)
+            window.title = L.t("settings.title")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.tabbingMode = .disallowed  // never tab in with stream windows
-            window.center()
             settingsWindow = window
+            // Adding or removing a streamer, or signing in or out, changes the content's height.
+            settingsResize = AppModel.shared.objectWillChange
+                .merge(with: TwitchAccount.shared.objectWillChange)
+                .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
+                .sink { [weak self] _ in self?.fitSettingsWindow() }
+            fitSettingsWindow()
+            window.center()
         }
         TwitchAccount.shared.refresh()
         NSApp.activate(ignoringOtherApps: true)
+        fitSettingsWindow()
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Sizes Settings to its content, but no taller than the screen it's on (less a margin);
+    /// past that, the form scrolls. Keeps the window's top edge where it was, and all of it
+    /// on screen.
+    private func fitSettingsWindow() {
+        guard let window = settingsWindow,
+              let area = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
+        let probe = NSHostingView(rootView: SettingsView(model: AppModel.shared, account: TwitchAccount.shared)
+            .fixedSize(horizontal: false, vertical: true))
+        let contentHeight = probe.fittingSize.height
+        let chrome = window.frame.height - window.contentLayoutRect.height
+        let height = min(contentHeight + chrome, area.height - 40)
+        var frame = window.frame
+        frame.origin.y += frame.height - height
+        frame.size = NSSize(width: SettingsView.width, height: height)
+        frame.origin.x = min(max(frame.minX, area.minX), area.maxX - frame.width)
+        frame.origin.y = min(max(frame.minY, area.minY), area.maxY - frame.height)
+        if frame != window.frame { window.setFrame(frame, display: true) }
     }
 }

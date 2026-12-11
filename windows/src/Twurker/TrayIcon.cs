@@ -44,8 +44,8 @@ internal sealed class TrayIcon : IDisposable
     {
         _icon.Icon = _model.IsActive ? _onIcon : _offIcon;
         _icon.Text = _model.IsActive
-            ? "Twurker: polling on\nClick to turn polling off. Right-click for the menu."
-            : "Twurker: polling off\nClick to turn polling on. Right-click for the menu.";
+            ? L.T("menu.tooltip.on")
+            : L.T("menu.tooltip.off");
     }
 
     private void Build()
@@ -55,12 +55,12 @@ internal sealed class TrayIcon : IDisposable
         _menu.Items.Clear();
         var items = _menu.Items;
 
-        var header = !_model.IsActive ? "Polling: off"
-            : _model.NextCheck is DateTime next && !_model.Checking ? $"Polling: on · next check {next:t}"
-            : "Polling: on · checking…";
+        var header = !_model.IsActive ? L.T("menu.polling.off")
+            : _model.NextCheck is DateTime next && !_model.Checking ? L.T("menu.polling.next", ("time", next.ToString("t")))
+            : L.T("menu.polling.checking");
         items.Add(Disabled(header));
 
-        if (_model.Channels.Count == 0) items.Add(Disabled("No streamers. Add some in Settings…"));
+        if (_model.Channels.Count == 0) items.Add(Disabled(L.T("menu.noStreamers")));
         // Online streamers first, so they're never tucked into "More Streamers".
         var streamers = _model.Channels
             .Select(c => (channel: c, status: _model.Status(c)))
@@ -68,32 +68,32 @@ internal sealed class TrayIcon : IDisposable
             .Select(x => (ToolStripItem)new ToolStripMenuItem($"{x.channel}: {x.status}", null, (_, _) => _model.OpenStream(x.channel, activate: true))
             {
                 Tag = Ui.StatusColor(x.status),
-                ToolTipText = $"Open twitch.tv/{x.channel} in a Twurker tab",
+                ToolTipText = L.T("menu.openChannel", ("channel", x.channel)),
             })
             .ToList();
-        AddCapped(items, streamers, RowsThatFit(reserved: 14), "More Streamers");
+        AddCapped(items, streamers, RowsThatFit(reserved: 14), L.T("menu.moreStreamers"));
 
         var windows = _model.Windows;
         if (windows.HasTabs)
         {
             items.Add(new ToolStripSeparator());
-            items.Add(new ToolStripMenuItem(windows.AllMuted ? "Unmute All Streams" : "Mute All Streams", null, (_, _) => windows.ToggleMuteAll())
+            items.Add(new ToolStripMenuItem(L.T(windows.AllMuted ? "menu.unmuteAll" : "menu.muteAll"), null, (_, _) => windows.ToggleMuteAll())
             {
                 ShortcutKeyDisplayString = "Ctrl+Alt+Shift+M",
             });
         }
-        if (windows.WindowCount > 1) items.Add(new ToolStripMenuItem("Merge Stream Windows", null, (_, _) => windows.MergeWindows()));
+        if (windows.WindowCount > 1) items.Add(new ToolStripMenuItem(L.T("menu.mergeWindows"), null, (_, _) => windows.MergeWindows()));
         if (_model.Channels.Count > 0) items.Add(WatchTimeItem());
 
         items.Add(new ToolStripSeparator());
-        items.Add(new ToolStripMenuItem(_model.IsActive ? "Turn Polling Off" : "Turn Polling On", null, (_, _) => _model.SetActive(!_model.IsActive)));
-        items.Add(new ToolStripMenuItem("Check Now", null, (_, _) => _model.CheckNow()));
+        items.Add(new ToolStripMenuItem(L.T(_model.IsActive ? "menu.pollingOff" : "menu.pollingOn"), null, (_, _) => _model.SetActive(!_model.IsActive)));
+        items.Add(new ToolStripMenuItem(L.T("menu.checkNow"), null, (_, _) => _model.CheckNow()));
 
         items.Add(new ToolStripSeparator());
-        items.Add(new ToolStripMenuItem("Settings…", null, (_, _) => _showSettings()));
-        items.Add(new ToolStripMenuItem("About Twurker", null, (_, _) => ShowAbout()));
+        items.Add(new ToolStripMenuItem(L.T("menu.settings"), null, (_, _) => _showSettings()));
+        items.Add(new ToolStripMenuItem(L.T("menu.about"), null, (_, _) => ShowAbout()));
         items.Add(new ToolStripSeparator());
-        items.Add(new ToolStripMenuItem("Quit Twurker", null, (_, _) => _quit()));
+        items.Add(new ToolStripMenuItem(L.T("menu.quit"), null, (_, _) => _quit()));
         Theme.StyleMenu(_menu);
         _menu.ResumeLayout();
     }
@@ -101,19 +101,19 @@ internal sealed class TrayIcon : IDisposable
     /// <summary>"Watch Time This Week": how long each streamer's tab has been open since the week began.</summary>
     private ToolStripMenuItem WatchTimeItem()
     {
-        var item = new ToolStripMenuItem("Watch Time This Week");
+        var item = new ToolStripMenuItem(L.T("menu.watchTime"));
         var times = _model.Channels.Select(c => (c, t: _model.WatchTimeThisWeek(c))).Where(x => x.t >= 60).OrderByDescending(x => x.t).ToList();
         if (times.Count == 0)
         {
-            item.DropDownItems.Add(Disabled("Nothing watched yet this week"));
+            item.DropDownItems.Add(Disabled(L.T("menu.watchTime.none")));
             return item;
         }
         var rows = times.Select(x => (ToolStripItem)Disabled($"{x.c}: {WatchLog.Format(x.t)}")).ToList();
-        AddCapped(item.DropDownItems, rows, RowsThatFit(reserved: 3), "More");
+        AddCapped(item.DropDownItems, rows, RowsThatFit(reserved: 3), L.T("menu.more"));
         if (times.Count > 1)
         {
             item.DropDownItems.Add(new ToolStripSeparator());
-            item.DropDownItems.Add(Disabled($"Total: {WatchLog.Format(times.Sum(x => x.t))}"));
+            item.DropDownItems.Add(Disabled(L.T("menu.watchTime.total", ("time", WatchLog.Format(times.Sum(x => x.t))))));
         }
         return item;
     }

@@ -25,6 +25,18 @@ final class TabPlacementTests: XCTestCase {
     func testAllMinimizedPicksMostRecent() {
         XCTAssertEqual(TabPlacement.host(among: [c(true, 4), c(true, 7)]), 1)
     }
+
+    func testFullWindowIsSkipped() {
+        let full = TabPlacement.maxTabsPerWindow
+        XCTAssertEqual(TabPlacement.host(among: [.init(minimized: false, lastActive: 1, tabs: 4),
+                                                 .init(minimized: false, lastActive: 9, tabs: full)]), 0)
+    }
+
+    func testAllFullMeansNewWindow() {
+        let full = TabPlacement.maxTabsPerWindow
+        XCTAssertNil(TabPlacement.host(among: [.init(minimized: false, lastActive: 1, tabs: full),
+                                               .init(minimized: true, lastActive: 2, tabs: 7)]))
+    }
 }
 
 final class TabAudioTests: XCTestCase {

@@ -165,7 +165,6 @@ private final class StreamTab {
     /// Still at its starting quality, waiting to switch to Auto when viewed.
     var awaitingAuto: Bool
     let tabButton = NSButton()
-    let titleButton = NSButton()
 
     init(channel: String, window: NSWindow, web: WKWebView, muted: Bool, awaitingAuto: Bool) {
         self.channel = channel
@@ -232,7 +231,9 @@ final class StreamWindowManager: NSObject, NSWindowDelegate, NSMenuItemValidatio
         let window = tab.window
 
         let existing = groups()
-        let candidates = existing.map { TabPlacement.Candidate(minimized: $0.shown.isMiniaturized, lastActive: $0.recent) }
+        let candidates = existing.map {
+            TabPlacement.Candidate(minimized: $0.shown.isMiniaturized, lastActive: $0.recent, tabs: $0.tabs)
+        }
         tabs[channel] = tab
         markActive(window)
         if tab.muted { PageAudio.setMuted(true, in: tab.web) }
@@ -263,7 +264,17 @@ final class StreamWindowManager: NSObject, NSWindowDelegate, NSMenuItemValidatio
             }
         } else {
             if !window.setFrameUsingName(Self.frameName) { window.center() }
+            // Every window is full: sit down and to the right of the most recent one, not on top of it.
+            if let latest = existing.filter({ !$0.shown.isMiniaturized }).max(by: { $0.recent < $1.recent })?.shown {
+                placingOverflow = true  // not a move to remember for the next window
+                window.setFrame(latest.frame, display: false)
+                window.setFrameTopLeftPoint(latest.cascadeTopLeft(from: NSPoint(x: latest.frame.minX, y: latest.frame.maxY)))
+                placingOverflow = false
+            }
+            // macOS would tab a new window into an open one by itself; this one must stay separate.
+            if !existing.isEmpty { window.tabbingMode = .disallowed }
             window.orderFrontRegardless()
+            window.tabbingMode = .preferred  // so later streams, drags and Merge can tab into it
             if let group = window.tabGroup, !group.isTabBarVisible { window.toggleTabBar(nil) }
             if options.minimized {
                 DispatchQueue.main.asyncAfter(deadline: .now() + Self.warmUp) { [weak self, weak window] in
@@ -373,6 +384,8 @@ final class StreamWindowManager: NSObject, NSWindowDelegate, NSMenuItemValidatio
     func windowDidBecomeKey(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         markActive(window)
+        // A tab dragged out into its own window keeps its tab bar, and so its mute button.
+        if let group = window.tabGroup, !group.isTabBarVisible { window.toggleTabBar(nil) }
         if let tab = tabs.values.first(where: { $0.window === window }), tab.awaitingAuto {
             // A short delay, so flicking through tabs doesn't switch each one.
             let channel = tab.channel
@@ -426,22 +439,16 @@ final class StreamWindowManager: NSObject, NSWindowDelegate, NSMenuItemValidatio
             channel: channel, window: window, web: web, muted: options.muted,
             awaitingAuto: options.autoWhenViewed && options.quality != .auto
         )
-        for button in [tab.tabButton, tab.titleButton] {
-            button.identifier = NSUserInterfaceItemIdentifier(channel)
-            button.target = self
-            button.action = #selector(muteButtonClicked(_:))
-            button.isBordered = false
-            button.imagePosition = .imageOnly
-            button.setButtonType(.momentaryChange)
-        }
-        tab.tabButton.frame = NSRect(x: 0, y: 0, width: 18, height: 16)
-        window.tab.accessoryView = tab.tabButton
-
-        tab.titleButton.frame = NSRect(x: 0, y: 0, width: 28, height: 22)
-        let accessory = NSTitlebarAccessoryViewController()
-        accessory.view = tab.titleButton
-        accessory.layoutAttribute = .trailing
-        window.addTitlebarAccessoryViewController(accessory)
+        // The mute button lives on the tab only; the tab bar is always shown, even for one tab.
+        let button = tab.tabButton
+        button.identifier = NSUserInterfaceItemIdentifier(channel)
+        button.target = self
+        button.action = #selector(muteButtonClicked(_:))
+        button.isBordered = false
+        button.imagePosition = .imageOnly
+        button.setButtonType(.momentaryChange)
+        button.frame = NSRect(x: 0, y: 0, width: 18, height: 16)
+        window.tab.accessoryView = button
 
         refreshAudioIndicators(tab)
         return tab
@@ -450,24 +457,22 @@ final class StreamWindowManager: NSObject, NSWindowDelegate, NSMenuItemValidatio
     private func refreshAudioIndicators(_ tab: StreamTab) {
         let tip = TabAudio.tooltip(channel: tab.channel, muted: tab.muted)
         let image = NSImage(systemSymbolName: TabAudio.symbolName(muted: tab.muted), accessibilityDescription: tip)
-        for button in [tab.tabButton, tab.titleButton] {
-            button.image = image
-            button.toolTip = tip
-            button.contentTintColor = tab.muted ? .secondaryLabelColor : .labelColor
-        }
+        tab.tabButton.image = image
+        tab.tabButton.toolTip = tip
+        tab.tabButton.contentTintColor = tab.muted ? .secondaryLabelColor : .labelColor
     }
 
     /// One entry per separate stream window: the tab showing in it, and when it was last used.
-    private func groups() -> [(shown: NSWindow, recent: Int)] {
+    private func groups() -> [(shown: NSWindow, recent: Int, tabs: Int)] {
         var seen = Set<ObjectIdentifier>()
-        var out: [(shown: NSWindow, recent: Int)] = []
+        var out: [(shown: NSWindow, recent: Int, tabs: Int)] = []
         for tab in tabs.values.sorted(by: { $0.channel < $1.channel }) {
             let group = tab.window.tabGroup
             let key = group.map(ObjectIdentifier.init) ?? ObjectIdentifier(tab.window)
             guard seen.insert(key).inserted else { continue }
             let members = group?.windows ?? [tab.window]
             let recent = members.map { lastActive[ObjectIdentifier($0)] ?? 0 }.max() ?? 0
-            out.append((group?.selectedWindow ?? tab.window, recent))
+            out.append((group?.selectedWindow ?? tab.window, recent, members.count))
         }
         return out
     }
@@ -490,8 +495,10 @@ final class StreamWindowManager: NSObject, NSWindowDelegate, NSMenuItemValidatio
         return tabs.values.first { $0.window === key }
     }
 
+    private var placingOverflow = false
+
     private func saveFrame(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow,
+        guard !placingOverflow, let window = notification.object as? NSWindow,
               tabs.values.contains(where: { $0.window === window }) else { return }
         window.saveFrame(usingName: Self.frameName)
     }

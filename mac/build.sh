@@ -41,6 +41,7 @@ cp "$BIN" "$APP/Contents/MacOS/Twurker"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp docs/changelog.html "$APP/Contents/Resources/changelog.html"
+cp ../shared/strings.json "$APP/Contents/Resources/strings.json"  # labels shared with the Windows app
 # Ad-hoc signature: enough to run locally and register as a login item.
 codesign --force --sign - "$APP"
 echo "Built $APP"

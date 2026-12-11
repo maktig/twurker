@@ -30,9 +30,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let image = MenuBarGlyph.image(active: model.isActive)
         image.accessibilityDescription = "Twurker"
         item.button?.image = image
-        item.button?.toolTip = model.isActive
-            ? "Twurker: polling on\nClick to turn polling off. Right-click for the menu."
-            : "Twurker: polling off\nClick to turn polling on. Right-click for the menu."
+        item.button?.toolTip = L.t(model.isActive ? "menu.tooltip.on" : "menu.tooltip.off")
     }
 
     @objc private func clicked(_ sender: Any?) {
@@ -65,56 +63,65 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         let header: String
         if model.isActive {
             if let next = model.nextCheck {
-                header = "Polling: on · next check \(Self.time.string(from: next))"
+                header = L.t("menu.polling.next", ["time": Self.time.string(from: next)])
             } else {
-                header = "Polling: on · checking…"
+                header = L.t("menu.polling.checking")
             }
         } else {
-            header = "Polling: off"
+            header = L.t("menu.polling.off")
         }
         menu.addItem(disabled(header))
 
         if model.channels.isEmpty {
-            menu.addItem(disabled("No streamers. Add some in Settings…"))
+            menu.addItem(disabled(L.t("menu.noStreamers")))
         }
-        for c in model.channels {
-            let status = model.status(of: c)
-            let dot = status.hasPrefix("online") ? "🟢" : status == "offline" ? "🔴" : "⚪️"
-            let mi = NSMenuItem(title: "\(dot) \(c): \(status)", action: #selector(openChannel(_:)), keyEquivalent: "")
-            mi.target = self
-            mi.representedObject = c
-            mi.toolTip = "Open twitch.tv/\(c) in a Twurker tab"
-            menu.addItem(mi)
-        }
+        // Online streamers first, so they're never tucked into "More Streamers".
+        let streamers = model.channels
+            .map { (channel: $0, status: model.status(of: $0)) }
+            .enumerated()
+            .sorted { a, b in
+                let x = a.element.status.hasPrefix("online"), y = b.element.status.hasPrefix("online")
+                return x != y ? x : a.offset < b.offset
+            }
+            .map { entry -> NSMenuItem in
+                let (c, status) = entry.element
+                let dot = status.hasPrefix("online") ? "🟢" : status == "offline" ? "🔴" : "⚪️"
+                let mi = NSMenuItem(title: "\(dot) \(c): \(status)", action: #selector(openChannel(_:)), keyEquivalent: "")
+                mi.target = self
+                mi.representedObject = c
+                mi.toolTip = L.t("menu.openChannel", ["channel": c])
+                return mi
+            }
+        addCapped(streamers, to: menu, cap: rowsThatFit(reserved: 14), more: L.t("menu.moreStreamers"))
 
         if model.windows.hasTabs {
             menu.addItem(.separator())
-            let all = action(model.windows.allMuted ? "Unmute All Streams" : "Mute All Streams", #selector(toggleMuteAll), key: "m")
+            let all = action(L.t(model.windows.allMuted ? "menu.unmuteAll" : "menu.muteAll"), #selector(toggleMuteAll), key: "m")
             all.keyEquivalentModifierMask = [.command, .option, .shift]
             menu.addItem(all)
         }
         if model.windows.windowCount > 1 {
-            menu.addItem(action("Merge Stream Windows", #selector(mergeWindows)))
+            menu.addItem(action(L.t("menu.mergeWindows"), #selector(mergeWindows)))
         }
         if !model.channels.isEmpty {
             menu.addItem(watchTimeItem())
         }
 
         menu.addItem(.separator())
-        menu.addItem(action(model.isActive ? "Turn Polling Off" : "Turn Polling On", #selector(togglePolling)))
-        menu.addItem(action("Check Now", #selector(checkNow)))
+        menu.addItem(action(L.t(model.isActive ? "menu.pollingOff" : "menu.pollingOn"), #selector(togglePolling)))
+        menu.addItem(action(L.t("menu.checkNow"), #selector(checkNow)))
 
         menu.addItem(.separator())
-        menu.addItem(action("Settings…", #selector(showSettings), key: ","))
-        menu.addItem(action("About Twurker", #selector(showAbout)))
+        menu.addItem(action(L.t("menu.settings"), #selector(showSettings), key: ","))
+        menu.addItem(action(L.t("menu.about"), #selector(showAbout)))
         menu.addItem(.separator())
-        menu.addItem(action("Quit Twurker", #selector(quit), key: "q"))
+        menu.addItem(action(L.t("menu.quit"), #selector(quit), key: "q"))
         return menu
     }
 
     /// "Watch Time This Week" submenu: how long each streamer's tab has been open since the week began.
     private func watchTimeItem() -> NSMenuItem {
-        let item = NSMenuItem(title: "Watch Time This Week", action: nil, keyEquivalent: "")
+        let item = NSMenuItem(title: L.t("menu.watchTime"), action: nil, keyEquivalent: "")
         let sub = NSMenu()
         sub.autoenablesItems = false
         let times = model.channels
@@ -122,12 +129,13 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             .filter { $0.1 >= 60 }
             .sorted { $0.1 > $1.1 }
         if times.isEmpty {
-            sub.addItem(disabled("Nothing watched yet this week"))
+            sub.addItem(disabled(L.t("menu.watchTime.none")))
         } else {
-            for (c, t) in times { sub.addItem(disabled("\(c): \(WatchLog.format(t))")) }
+            let rows = times.map { disabled("\($0.0): \(WatchLog.format($0.1))") }
+            addCapped(rows, to: sub, cap: rowsThatFit(reserved: 3), more: L.t("menu.more"))
             if times.count > 1 {
                 sub.addItem(.separator())
-                sub.addItem(disabled("Total: \(WatchLog.format(times.reduce(0) { $0 + $1.1 }))"))
+                sub.addItem(disabled(L.t("menu.watchTime.total", ["time": WatchLog.format(times.reduce(0) { $0 + $1.1 })])))
             }
         }
         item.submenu = sub
@@ -140,6 +148,31 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         f.dateStyle = .none
         return f
     }()
+
+    /// How many menu rows fit in 85% of the screen's height, leaving room for `reserved` other
+    /// rows, so the menu never runs off the screen (the same rule as the Windows tray menu).
+    private func rowsThatFit(reserved: Int) -> Int {
+        let screen = item.button?.window?.screen ?? NSScreen.main
+        let height = screen?.visibleFrame.height ?? 800
+        let row: CGFloat = 24  // a standard menu row, in points
+        return max(5, Int(height * 0.85 / row) - reserved)
+    }
+
+    /// Adds up to `cap` items; the rest go into a "More (n)" submenu, which is capped the same way.
+    private func addCapped(_ items: [NSMenuItem], to menu: NSMenu, cap: Int, more: String) {
+        guard items.count > cap else {
+            items.forEach(menu.addItem)
+            return
+        }
+        items.prefix(cap - 1).forEach(menu.addItem)
+        let rest = Array(items.dropFirst(cap - 1))
+        let holder = NSMenuItem(title: "\(more) (\(rest.count))", action: nil, keyEquivalent: "")
+        let sub = NSMenu()
+        sub.autoenablesItems = false
+        addCapped(rest, to: sub, cap: rowsThatFit(reserved: 0), more: more)
+        holder.submenu = sub
+        menu.addItem(holder)
+    }
 
     private func disabled(_ title: String) -> NSMenuItem {
         let mi = NSMenuItem(title: title, action: nil, keyEquivalent: "")

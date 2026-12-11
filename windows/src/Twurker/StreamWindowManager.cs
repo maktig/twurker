@@ -58,9 +58,9 @@ internal sealed class StreamWindowManager
         }
 
         var candidates = _windows.Select(w => new TabPlacement.Candidate(
-            w.WindowState == FormWindowState.Minimized, _lastActive.GetValueOrDefault(w))).ToList();
+            w.WindowState == FormWindowState.Minimized, _lastActive.GetValueOrDefault(w), w.Tabs.Count)).ToList();
         var hostIndex = TabPlacement.Host(candidates);
-        var host = hostIndex is int i ? _windows[i] : NewWindow(null);
+        var host = hostIndex is int i ? _windows[i] : NewOverflowWindow();
         var tab = new StreamTab(channel, options.Muted, options.AutoWhenViewed && options.Quality != StreamQuality.Auto, host);
         _tabs[channel] = tab;
         if (options.Minimized) _pendingMinimize.Add(channel); else _pendingMinimize.Remove(channel);
@@ -245,6 +245,23 @@ internal sealed class StreamWindowManager
         target.AddTab(tab, select);
         if (source.Tabs.Count == 0) source.CloseProgrammaticallySoon();
         Changed?.Invoke();
+    }
+
+    /// <summary>A window for a stream that found every window full (or none open). With others
+    /// open, it sits down and to the right of the most recently used one instead of on top of it.</summary>
+    private StreamWindow NewOverflowWindow()
+    {
+        var latest = _windows.Where(w => w.WindowState != FormWindowState.Minimized)
+            .MaxBy(w => _lastActive.GetValueOrDefault(w));
+        var window = NewWindow(latest);
+        if (latest is null) return window;
+        var offset = SystemInformation.CaptionHeight * 2;
+        var area = Screen.FromControl(latest).WorkingArea;
+        var bounds = new Rectangle(latest.Location + new Size(offset, offset), latest.Size);
+        if (!area.Contains(bounds)) bounds.Location = area.Location;  // wrap back to the corner
+        window.WindowState = FormWindowState.Normal;
+        window.Bounds = bounds;
+        return window;
     }
 
     private StreamWindow NewWindow(StreamWindow? like)

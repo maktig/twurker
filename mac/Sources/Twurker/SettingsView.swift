@@ -15,7 +15,7 @@ struct SettingsView: View {
         Form {
             Section {
                 if model.channels.isEmpty {
-                    Text("No streamers yet.").foregroundStyle(.secondary)
+                    Text(L.t("settings.streamers.empty")).foregroundStyle(.secondary)
                 }
                 if model.channels.count <= Self.maxVisibleRows {
                     ForEach(model.channels, id: \.self) { streamerRow($0) }
@@ -24,68 +24,60 @@ struct SettingsView: View {
                 }
                 HStack {
                     // Prompt with a hidden label: a visible label gets truncated at this width.
-                    TextField("Add streamer (Twitch username)", text: $newChannel,
-                              prompt: Text("Add streamer (Twitch username)"))
+                    TextField(L.t("settings.streamers.addHint"), text: $newChannel,
+                              prompt: Text(L.t("settings.streamers.addHint")))
                         .labelsHidden()
                         .onSubmit(add)
-                    Button("Add", action: add)
+                    Button(L.t("settings.streamers.add"), action: add)
                         .disabled(newChannel.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 if let addError {
                     Text(addError).font(.caption).foregroundStyle(.red)
                 }
             } header: {
-                Text("My favorite Twitch streamers")
+                Text(L.t("settings.streamers.header"))
             }
 
             Section {
                 HStack {
                     if account.isSignedIn {
-                        Label("Signed in as \(account.username ?? "Twitch user")", systemImage: "checkmark.circle.fill")
+                        Label(L.t("settings.account.signedIn", ["username": account.username ?? L.t("settings.account.signedInFallback")]), systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                         Spacer()
-                        Button("Sign Out") { account.signOut() }
+                        Button(L.t("settings.account.signOut")) { account.signOut() }
                     } else {
-                        Text("Not signed in. Streams play as a logged-out viewer.")
+                        Text(L.t("settings.account.signedOut"))
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button("Sign In…") { account.showSignIn() }
+                        Button(L.t("settings.account.signIn")) { account.showSignIn() }
                     }
                 }
             } header: {
-                Text("Twitch account")
+                Text(L.t("settings.account.header"))
             } footer: {
-                Text("Signing in happens on twitch.tv inside this app. Your password is never stored by Twurker. The app never sends chat messages.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
+                FooterNote(L.t("settings.account.note"))
             }
 
             Section {
-                Picker("Polling frequency", selection: $model.frequency) {
+                Picker(L.t("settings.general.frequency"), selection: $model.frequency) {
                     ForEach(PollFrequency.allCases) { f in
                         Text(f.title).tag(f)
                     }
                 }
                 Toggle(isOn: $model.startAtLogin) {
-                    InfoLabel("Start at login", info: "Automatically start the app when your computer starts")
+                    InfoLabel("settings.general.startAtLogin")
                 }
                 Toggle(isOn: $model.activateOnLaunch) {
-                    InfoLabel("Activate on launch", info: "Automatically turns on polling when the app starts")
+                    InfoLabel("settings.general.activateOnLaunch")
                 }
-                Toggle("Start stream windows minimized", isOn: $model.startMinimized)
+                Toggle(isOn: $model.startMinimized) {
+                    InfoLabel("settings.general.startMinimized")
+                }
                 Toggle(isOn: $model.notifyLive) {
-                    InfoLabel("Notify when a streamer goes live", info: "Shows a notification with a Watch button that opens the stream")
+                    InfoLabel("settings.general.notifyLive")
                 }
             } header: {
-                Text("General")
-            } footer: {
-                Text("While a stream is live, it's re-checked every minute so its tab closes a minute or two after the stream ends.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
+                Text(L.t("settings.general.header"))
             }
 
             Section {
@@ -94,32 +86,29 @@ struct SettingsView: View {
                         Text(q.title).tag(q)
                     }
                 } label: {
-                    InfoLabel("Stream quality", info: "The quality new stream tabs start at. Lower quality uses less bandwidth while you lurk")
+                    InfoLabel("settings.playback.quality")
                 }
                 Toggle(isOn: $model.autoWhenViewed) {
-                    InfoLabel("Switch to Auto when I view a tab", info: "A tab stays at the quality above until you click into it, then switches to Auto")
+                    InfoLabel("settings.playback.autoWhenViewed")
                 }
                 .disabled(model.quality == .auto)
                 Toggle(isOn: $model.muteNewStreams) {
-                    InfoLabel("Mute new streams", info: "New stream tabs start muted. Unmute one with its speaker button")
+                    InfoLabel("settings.playback.muteNew")
                 }
             } header: {
-                Text("Playback")
+                Text(L.t("settings.playback.header"))
             } footer: {
-                Text("Each streamer can have their own auto-open, sound and quality settings: click the sliders button next to their name.")
-                    .font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(nil)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
+                FooterNote(L.t("settings.playback.note"))
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(width: Self.width)
     }
 
+    static let width: CGFloat = 480
+
     /// Longer lists scroll instead of making the window taller.
-    private static let maxVisibleRows = 10
+    private static let maxVisibleRows = 6  // same as Windows
     private static let rowHeight: CGFloat = 37
 
     private var scrollingStreamers: some View {
@@ -161,7 +150,7 @@ struct SettingsView: View {
                 Image(systemName: "minus.circle.fill").foregroundStyle(.red)
             }
             .buttonStyle(.borderless)
-            .help("Remove \(channel)")
+            .help(L.t("settings.streamers.remove", ["channel": channel]))
         }
     }
 
@@ -179,16 +168,16 @@ struct SettingsView: View {
             )
         }
         return Menu {
-            Toggle("Open automatically when live", isOn: binding(\.autoOpen))
-            Picker("Sound", selection: binding(\.mute)) {
+            Toggle(L.t("streamer.autoOpen"), isOn: binding(\.autoOpen))
+            Picker(L.t("streamer.sound"), selection: binding(\.mute)) {
                 ForEach(ChannelMute.allCases) { Text($0.title).tag($0) }
             }
-            Picker("Quality", selection: binding(\.quality)) {
-                Text("Use default (\(model.quality.title))").tag(StreamQuality?.none)
+            Picker(L.t("streamer.quality"), selection: binding(\.quality)) {
+                Text(L.t("streamer.qualityDefault", ["quality": model.quality.title])).tag(StreamQuality?.none)
                 ForEach(StreamQuality.allCases) { Text($0.title).tag(StreamQuality?.some($0)) }
             }
             Divider()
-            Text("Watched this week: \(WatchLog.format(model.watchTimeThisWeek(channel)))")
+            Text(L.t("streamer.watchedThisWeek", ["time": WatchLog.format(model.watchTimeThisWeek(channel))]))
         } label: {
             Image(systemName: "slider.horizontal.3")
                 .foregroundStyle(prefs.isDefault ? Color.secondary : Color.accentColor)
@@ -196,7 +185,7 @@ struct SettingsView: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(prefs.isDefault ? "Settings for \(channel)" : "Settings for \(channel) (customized)")
+        .help(L.t(prefs.isDefault ? "settings.streamers.settingsFor" : "settings.streamers.settingsForCustomized", ["channel": channel]))
     }
 
     private func add() {
@@ -210,14 +199,14 @@ struct SettingsView: View {
     }
 }
 
-/// A setting's name with an info icon that explains it on hover.
+/// A setting's name with an info icon that explains it on hover: the labels `key` and `key.info`.
 private struct InfoLabel: View {
     let title: String
     let info: String
 
-    init(_ title: String, info: String) {
-        self.title = title
-        self.info = info
+    init(_ key: String) {
+        title = L.t(key)
+        info = L.t(key + ".info")
     }
 
     var body: some View {
@@ -228,5 +217,21 @@ private struct InfoLabel: View {
                 .help(info)
                 .accessibilityLabel(info)
         }
+    }
+}
+
+/// A section footer: "Note:" in front, wrapped, and lined up with the section's heading.
+private struct FooterNote: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        (Text(L.t("settings.notePrefix") + " ").bold() + Text(text))
+            .font(.caption).foregroundStyle(.secondary)
+            .lineLimit(nil)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)  // wrap, never truncate
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 10)  // the inset of the section headings
     }
 }

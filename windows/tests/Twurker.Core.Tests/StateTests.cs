@@ -169,6 +169,10 @@ public class TabPlacementTests
     [Fact] public void MostRecentlyUsedWins() => Assert.Equal(1, TabPlacement.Host([C(false, 1), C(false, 5), C(false, 3)]));
     [Fact] public void OnScreenBeatsMinimizedEvenIfOlder() => Assert.Equal(1, TabPlacement.Host([C(true, 9), C(false, 2)]));
     [Fact] public void AllMinimizedPicksMostRecent() => Assert.Equal(1, TabPlacement.Host([C(true, 4), C(true, 7)]));
+    [Fact] public void FullWindowIsSkipped() =>
+        Assert.Equal(0, TabPlacement.Host([new(false, 1, 4), new(false, 9, TabPlacement.MaxTabsPerWindow)]));
+    [Fact] public void AllFullMeansNewWindow() =>
+        Assert.Null(TabPlacement.Host([new(false, 1, TabPlacement.MaxTabsPerWindow), new(true, 2, 7)]));
 }
 
 public class TabAudioTests

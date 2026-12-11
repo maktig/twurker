@@ -19,16 +19,30 @@ Both share one version number. Each release on the [Releases page](https://githu
 ## What it does
 
 - Add your streamers in Settings. When one goes live, their stream opens as a tab in the Twurker window and plays; when the stream ends, the tab closes.
-- Every stream is a tab in one window, each with its own mute button. Drag a tab out to give it its own window.
+- Every stream is a tab with its own mute button, up to 5 tabs in a window; the 6th live stream opens a new window. Drag a tab out to give it its own window.
 - Optional live notifications with a **Watch** button, a starting stream quality (Auto, 1080p, 720p or 480p), mute new streams, and per-streamer settings.
 - Sign in to Twitch inside the app so you're counted as a logged-in viewer. Your password is never stored by Twurker.
 - Watch time this week for each streamer.
+
+## Screenshots
+
+### macOS
+
+<p align="center">
+  <img src="docs/screenshots/mac-overview.png" width="820" alt="Twurker on macOS: the menu bar menu, Settings, and the stream window with a tab for each live streamer">
+</p>
+
+### Windows
+
+<!-- Windows screenshots: docs/screenshots/windows-stream-window.png, windows-menu.png and windows-settings.png -->
+_Coming soon._
 
 ## Repository layout
 
 - `mac/`: the macOS app (Swift, AppKit + WebKit). Build with `bash mac/build.sh`.
 - `windows/`: the Windows app (C#, .NET 8, WinForms + WebView2). Build with `windows/build.ps1`.
-- `docs/icon.png`: the shared app icon.
+- `shared/strings.json`: the labels both apps show (Settings and the menu), so they always match. Run `bash shared/check-strings.sh` after editing it.
+- `docs/icon.png`: the shared app icon. `docs/screenshots/`: the README screenshots.
 - `release.sh`: publishes one release with both apps.
 
 ## Releasing

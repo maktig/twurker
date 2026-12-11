@@ -27,5 +27,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\Twurker.ico" LogicalName="Twurker.ico" />
     <EmbeddedResource Include="..\..\docs\changelog.html" LogicalName="changelog.html" />
+    <!-- Labels shared with the macOS app. -->
+    <EmbeddedResource Include="..\..\..\shared\strings.json" LogicalName="strings.json" />
   </ItemGroup>
 </Project>

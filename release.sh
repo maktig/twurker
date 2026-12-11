@@ -47,6 +47,9 @@ if [ "$DRY_RUN" = 0 ]; then
   fi
 fi
 
+echo "==> Checking the labels shared by both apps"
+bash shared/check-strings.sh || fail "Fix shared/strings.json first."
+
 rm -rf "$OUT"
 mkdir -p "$OUT"
 

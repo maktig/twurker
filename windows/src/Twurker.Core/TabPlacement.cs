@@ -6,15 +6,20 @@ public static class TabPlacement
     /// <summary>One existing stream window (a group of tabs).</summary>
     /// <param name="Minimized">The window is minimized to the taskbar.</param>
     /// <param name="LastActive">Higher means used more recently.</param>
-    public readonly record struct Candidate(bool Minimized, int LastActive);
+    /// <param name="Tabs">How many tabs the window holds.</param>
+    public readonly record struct Candidate(bool Minimized, int LastActive, int Tabs = 1);
 
-    /// <summary>Index of the window the new tab should join, or null when there is none (open a
-    /// new window). An on-screen window wins over a minimized one; after that, the most recently used.</summary>
+    /// <summary>A window with this many tabs is full: the next stream opens in a new window.</summary>
+    public const int MaxTabsPerWindow = 5;
+
+    /// <summary>Index of the window the new tab should join, or null when there is none with room
+    /// (open a new window). An on-screen window wins over a minimized one; after that, the most recently used.</summary>
     public static int? Host(IReadOnlyList<Candidate> candidates)
     {
         int? best = null;
         for (var i = 0; i < candidates.Count; i++)
         {
+            if (candidates[i].Tabs >= MaxTabsPerWindow) continue;
             if (best is not int b) { best = i; continue; }
             var x = candidates[i];
             var y = candidates[b];

@@ -41,7 +41,7 @@ It never chats. When the stream ends, it closes that tab and goes back to waitin
 ## How it behaves
 
 - **Live check:** it fetches each channel page and reads Twitch's structured `isLiveBroadcast` flag (schema.org JSON-LD), not the visible "offline" text. Twitch can keep that flag on for about 20 minutes after a stream ends, so a "live" result is confirmed with the stream's preview image. A failed check changes nothing and is retried within 5 minutes.
-- **Tabs:** every live stream opens as a tab in one Twurker window.
+- **Tabs:** every live stream opens as a tab in a Twurker window, up to 5 tabs a window; the next one opens a new window.
   - Each tab has a speaker button: click it to mute or unmute that stream only. The same button sits at the right of the title bar for the tab you're looking at, and **⇧⌘M** toggles it too.
   - Drag a tab out of the tab bar to give that stream its own window, or drag it onto another window's tab bar to put it back. Right-click a tab for **Move Tab to New Window**.
   - When streams are spread over several windows, the menu bar menu shows **Merge Stream Windows** to gather them into one.
