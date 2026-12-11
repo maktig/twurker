@@ -90,6 +90,18 @@
 // Newest first. Each version: new / changed / fixed lists (HTML allowed for <b> and <kbd>).
 const RELEASES = [
   {
+    version: "1.1.1",
+    date: "2026-12-10",
+    summary: "Fixes streamers showing as offline while they're live.",
+    new: [],
+    changed: [
+      "The live check now goes by the stream's preview image, which Twitch serves only while a channel is live. The channel page is used only when the preview can't be reached."
+    ],
+    fixed: [
+      "A streamer could show as <b>offline</b> while live, even after <b>Check Now</b>, because Twitch's channel page sometimes leaves out its live flag."
+    ]
+  },
+  {
     version: "1.1.0",
     date: "2026-12-08",
     summary: "One window with a tab for every stream, per-tab sound controls, live notifications, quality settings and per-streamer settings.",

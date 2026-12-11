@@ -5,9 +5,11 @@ public protocol LiveChecking: Sendable {
     func isLive(_ channel: String) async -> Bool?
 }
 
-/// Fetches https://www.twitch.tv/<channel> and parses its JSON-LD. After a stream ends, Twitch
-/// can keep serving a page that says "live" for about 20 minutes, so a "live" page is
-/// confirmed with the stream's preview image, which disappears much sooner.
+/// Decides with the stream's preview image: Twitch serves a real image while a channel is live
+/// and redirects to a "404_preview" placeholder when it is offline. The channel page's JSON-LD
+/// lags in both directions (it can say "live" ~20 minutes after a stream ends, and it can miss a
+/// live stream entirely, as seen with willneff on 2026-12-11), so it is only a fallback when the
+/// preview check itself fails.
 public struct PageLiveChecker: LiveChecking {
     public static let userAgent =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
@@ -30,27 +32,26 @@ public struct PageLiveChecker: LiveChecking {
     }
 
     public func isLive(_ channel: String) async -> Bool? {
-        guard let enc = channel.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let url = URL(string: "https://www.twitch.tv/\(enc)") else { return nil }
-        do {
-            let (data, response) = try await session.data(from: url)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
-            let html = String(decoding: data, as: UTF8.self)
-            let pageSays = LiveParser.parse(html: html, channel: channel)
-            guard pageSays == true else { return pageSays }
-        } catch {
-            return nil
-        }
-        return await !previewIsMissing(enc)
+        guard let enc = channel.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        if let live = await previewSaysLive(enc) { return live }
+        return await pageSaysLive(channel, enc)
     }
 
-    /// True only if Twitch clearly has no preview image; any error trusts the page.
-    private func previewIsMissing(_ channel: String) async -> Bool {
-        guard let url = Self.previewURL(channel: channel, width: Int.random(in: 81...320)) else { return false }
+    /// `nil` when the preview can't be checked (network error, non-2xx status).
+    private func previewSaysLive(_ channel: String) async -> Bool? {
+        guard let url = Self.previewURL(channel: channel, width: Int.random(in: 81...320)) else { return nil }
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
         guard let (_, response) = try? await session.data(for: request),
-              let final = response.url else { return false }
-        return Self.previewSaysOffline(finalURL: final)
+              let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              let final = http.url else { return nil }
+        return !Self.previewSaysOffline(finalURL: final)
+    }
+
+    private func pageSaysLive(_ channel: String, _ enc: String) async -> Bool? {
+        guard let url = URL(string: "https://www.twitch.tv/\(enc)"),
+              let (data, response) = try? await session.data(from: url),
+              let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
+        return LiveParser.parse(html: String(decoding: data, as: UTF8.self), channel: channel)
     }
 
     /// Twitch's CDN caches the "no preview" redirect for 15 minutes and ignores query strings,

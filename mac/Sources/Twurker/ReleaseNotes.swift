@@ -4,7 +4,7 @@ import AppKit
 /// or the copy on GitHub when running outside the app bundle.
 @MainActor
 enum ReleaseNotes {
-    private static let onlineURL = URL(string: "https://github.com/maktig/twurker/blob/main/docs/changelog.html")!
+    private static let onlineURL = URL(string: "https://github.com/maktig/twurker/blob/main/mac/docs/changelog.html")!
 
     /// Opens the release notes in the default browser. The bundled page is copied to a
     /// temporary folder first, so the browser can read it; if that fails, the GitHub copy opens.

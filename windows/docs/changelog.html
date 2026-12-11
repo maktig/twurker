@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twurker for Windows release notes</title>
+<style>
+  :root {
+    --bg: #f6f5f8; --card: #ffffff; --text: #1d1b22; --muted: #6b6775; --line: #e4e1ea;
+    --accent: #7c3aed; --new: #15803d; --changed: #1d4ed8; --fixed: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131117; --card: #1c1a22; --text: #ece9f2; --muted: #9a95a6; --line: #2d2a35;
+      --accent: #a78bfa; --new: #4ade80; --changed: #93c5fd; --fixed: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  header h1 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    position: sticky; top: 0; padding: 12px 0; background: var(--bg); z-index: 1;
+    border-bottom: 1px solid var(--line); margin-bottom: 20px;
+  }
+  label { color: var(--muted); font-size: 13px; }
+  select, input[type=search] {
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  }
+  input[type=search] { flex: 1; min-width: 160px; }
+  .chips { display: flex; gap: 6px; }
+  .chip {
+    font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; padding: 4px 11px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  }
+  .chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+  article {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  article h2 { margin: 0; font-size: 20px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .date { color: var(--muted); font-size: 14px; font-weight: 400; }
+  .tag {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    border-radius: 6px; padding: 2px 7px; border: 1px solid currentColor; color: var(--accent);
+  }
+  .summary { color: var(--muted); margin: 6px 0 4px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 6px; }
+  h3.new { color: var(--new); } h3.changed { color: var(--changed); } h3.fixed { color: var(--fixed); }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  li b { font-weight: 600; }
+  kbd {
+    font: 12px ui-monospace, Consolas, "Cascadia Mono", monospace; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--bg);
+  }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Twurker for Windows release notes</h1></header>
+  <p class="sub">What's new, changed and fixed in each version, newest first.</p>
+
+  <div class="controls">
+    <label for="version">Version</label>
+    <select id="version"></select>
+    <input type="search" id="search" placeholder="Search notes" aria-label="Search notes">
+    <div class="chips" role="group" aria-label="Show">
+      <button class="chip" data-kind="new" aria-pressed="true">New</button>
+      <button class="chip" data-kind="changed" aria-pressed="true">Changed</button>
+      <button class="chip" data-kind="fixed" aria-pressed="true">Fixed</button>
+    </div>
+  </div>
+
+  <div id="notes"></div>
+  <footer><a href="https://github.com/maktig/twurker/releases">Downloads on GitHub</a></footer>
+</main>
+
+<script>
+// Newest first. Each version: new / changed / fixed lists (HTML allowed for <b> and <kbd>).
+const RELEASES = [
+  {
+    version: "1.0.0",
+    date: "2026-12-10",
+    summary: "First Windows release: a system tray app that lurks your favorite Twitch streamers, with the same features as Twurker 1.1.0 for macOS.",
+    new: [
+      "Watches your streamers and opens a stream when it goes live, then closes it when the stream ends. It never chats.",
+      "Live check uses the stream's preview image, which Twitch serves only while a channel is live. The channel page is a fallback when the preview can't be reached.",
+      "A stream closes only after two offline checks in a row, so a brief blip won't close it. If you close a stream yourself, it stays closed until that streamer's next stream.",
+      "<b>Tray icon:</b> left-click turns polling on or off (color means on, gray means off). Right-click opens the menu with each streamer's status, Check Now, Settings, About and Quit.",
+      "<b>Tabbed stream window.</b> Every live stream opens as a tab in one Twurker window. Drag a tab off the tab bar to give it its own window, or onto another window's tab bar to move it there. Right-click a tab for <b>Move Tab to New Window</b>. <b>Merge Stream Windows</b> in the tray menu gathers them back.",
+      "<b>Per-tab mute.</b> Each tab has a speaker button that mutes or unmutes just that stream. <kbd>Ctrl+Shift+M</kbd> toggles the current tab, <kbd>Ctrl+Alt+Shift+M</kbd> or <b>Mute All Streams</b> in the tray menu mutes every tab.",
+      "<kbd>Ctrl+Tab</kbd> / <kbd>Ctrl+Shift+Tab</kbd> switch tabs, <kbd>Ctrl+W</kbd> or a middle-click closes one.",
+      "<b>Live notifications</b> with a <b>Watch</b> button that opens the stream.",
+      "<b>Stream quality</b> (Auto, 1080p, 720p or 480p), with <b>Switch to Auto when I view a tab</b>, and <b>Mute new streams</b>.",
+      "<b>Per-streamer settings</b> from the gear button next to each streamer in Settings: open automatically when live, sound and quality.",
+      "<b>Watch Time This Week</b> in the tray menu and in each streamer's settings menu.",
+      "Sign in to Twitch inside the app, so you're counted as a logged-in viewer. Your password is never stored by Twurker.",
+      "Clicks Twitch's “Start Watching” mature-content prompt for you, and nothing else.",
+      "Start at login, Activate on launch and Start stream windows minimized settings.",
+      "Keeps the PC from idle-sleeping while a stream is open, and checks again right after the PC wakes.",
+      "Only one copy runs at a time."
+    ],
+    changed: [],
+    fixed: []
+  }
+];
+
+const KINDS = [["new", "New"], ["changed", "Changed"], ["fixed", "Fixed"]];
+const select = document.getElementById("version");
+const search = document.getElementById("search");
+const notes = document.getElementById("notes");
+const shown = { new: true, changed: true, fixed: true };
+
+RELEASES.forEach((r, i) => {
+  const o = document.createElement("option");
+  o.value = r.version;
+  o.textContent = r.version + (i === 0 ? " (latest)" : "");
+  select.appendChild(o);
+});
+const all = document.createElement("option");
+all.value = "all";
+all.textContent = "All versions";
+select.appendChild(all);
+
+const fromHash = decodeURIComponent(location.hash.replace(/^#v?/, ""));
+select.value = [...select.options].some(o => o.value === fromHash) ? fromHash : RELEASES[0].version;
+
+function plain(html) { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.toLowerCase(); }
+
+function render() {
+  const pick = select.value;
+  const q = search.value.trim().toLowerCase();
+  const list = pick === "all" ? RELEASES : RELEASES.filter(r => r.version === pick);
+  notes.innerHTML = "";
+  let any = false;
+  list.forEach((r, i) => {
+    const art = document.createElement("article");
+    const latest = r === RELEASES[0];
+    art.innerHTML = `<h2>Twurker for Windows ${r.version}<span class="date">${new Date(r.date + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</span>${latest ? '<span class="tag">Latest</span>' : ""}</h2>` +
+      (r.summary && !q ? `<p class="summary">${r.summary}</p>` : "");
+    let items = 0;
+    KINDS.forEach(([kind, title]) => {
+      if (!shown[kind]) return;
+      const entries = (r[kind] || []).filter(e => !q || plain(e).includes(q));
+      if (!entries.length) return;
+      items += entries.length;
+      art.insertAdjacentHTML("beforeend", `<h3 class="${kind}">${title}</h3><ul>${entries.map(e => `<li>${e}</li>`).join("")}</ul>`);
+    });
+    if (items) { notes.appendChild(art); any = true; }
+  });
+  if (!any) notes.innerHTML = '<p class="empty">No notes match.</p>';
+}
+
+select.addEventListener("change", () => {
+  history.replaceState(null, "", select.value === "all" ? "#all" : "#v" + select.value);
+  render();
+});
+search.addEventListener("input", render);
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+  shown[b.dataset.kind] = !shown[b.dataset.kind];
+  b.setAttribute("aria-pressed", String(shown[b.dataset.kind]));
+  render();
+}));
+render();
+</script>
+</body>
+</html>
