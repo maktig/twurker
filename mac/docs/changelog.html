@@ -83,18 +83,19 @@
   </div>
 
   <div id="notes"></div>
-  <footer><a href="https://github.com/maktig/twurker/releases">Downloads on GitHub</a></footer>
+  <footer><a href="https://github.com/maktig/twurker/releases/latest">Downloads on GitHub</a></footer>
 </main>
 
 <script>
 // Newest first. Each version: new / changed / fixed lists (HTML allowed for <b> and <kbd>).
 const RELEASES = [
   {
-    version: "1.1.1",
-    date: "2026-12-10",
-    summary: "Fixes streamers showing as offline while they're live.",
+    version: "1.2.0",
+    date: "2026-12-11",
+    summary: "Twurker now has one version number on macOS and Windows. Also fixes streamers showing as offline while they're live.",
     new: [],
     changed: [
+      "Twurker for Windows is now released alongside the Mac app with the same version number.",
       "The live check now goes by the stream's preview image, which Twitch serves only while a channel is live. The channel page is used only when the preview can't be reached."
     ],
     fixed: [

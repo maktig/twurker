@@ -2,7 +2,7 @@
 
 Twurker (short for Twitch lurker) supports your favorite Twitch streamers: it checks whether they're
 live, opens their stream automatically, and closes it when the stream ends. This is the Windows
-version: a system tray app with the same features as Twurker 1.1.0 for macOS.
+version: a system tray app with the same features and version number as Twurker for macOS.
 
 Twurker is not affiliated with or endorsed by Twitch.
 
@@ -55,7 +55,7 @@ the stream ends, it closes that tab and goes back to waiting.
 ## Download
 
 Get **Twurker-…-windows-x64.zip** (or **-arm64.zip** for ARM PCs) from the
-[Releases page](https://github.com/maktig/twurker/releases), unzip it, and run **Twurker.exe**.
+[Releases page](https://github.com/maktig/twurker/releases/latest), unzip it, and run **Twurker.exe**.
 Put it somewhere permanent first (for example `%LOCALAPPDATA%\Programs\Twurker`), because Start at
 login remembers where it is. What changed in each version: [release notes](docs/changelog.html).
 

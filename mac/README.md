@@ -56,7 +56,7 @@ It never chats. When the stream ends, it closes that tab and goes back to waitin
 
 ## Download
 
-Get the latest **Twurker .dmg** (or .zip) from the [Releases page](https://github.com/maktig/twurker/releases/latest).
+Get the latest **Twurker-…-macos.dmg** (or -macos.zip) from the [Releases page](https://github.com/maktig/twurker/releases/latest).
 What changed in each version: [release notes](docs/changelog.html) (also linked from **About Twurker**).
 Open the .dmg and drag **Twurker** into Applications. It needs macOS 13 or later and runs on Apple Silicon and Intel Macs.
 
@@ -97,14 +97,8 @@ The first launch registers the app as a login item. You'll see it in System Sett
 
 ### Releasing
 
-Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist`, commit to `main`, then:
-
-```bash
-bash release.sh             # builds a universal app, makes the .zip and .dmg, tags and publishes
-bash release.sh --dry-run   # packages into build/release/ without tagging or publishing
-```
-
-It needs the GitHub CLI (`gh`) signed in.
+One release carries both the macOS and the Windows downloads under one version number. See
+[Releasing](../README.md#releasing) in the main README.
 
 ### Tests
 

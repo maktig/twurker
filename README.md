@@ -14,7 +14,7 @@ Twurker is not affiliated with or endorsed by Twitch.
 | **macOS** 13 or later (Apple Silicon and Intel) | the menu bar | [mac/README.md](mac/README.md) · [release notes](mac/docs/changelog.html) |
 | **Windows** 10 (1809+) or 11 (x64 and ARM64) | the system tray | [windows/README.md](windows/README.md) · [release notes](windows/docs/changelog.html) |
 
-Downloads for both are on the [Releases page](https://github.com/maktig/twurker/releases).
+Both share one version number. Each release on the [Releases page](https://github.com/maktig/twurker/releases/latest) has the macOS download (**Twurker-<version>-macos.dmg** or **.zip**) and the Windows downloads (**Twurker-<version>-windows-x64.zip** or **-arm64.zip**).
 
 ## What it does
 
@@ -29,6 +29,21 @@ Downloads for both are on the [Releases page](https://github.com/maktig/twurker/
 - `mac/`: the macOS app (Swift, AppKit + WebKit). Build with `bash mac/build.sh`.
 - `windows/`: the Windows app (C#, .NET 8, WinForms + WebView2). Build with `windows/build.ps1`.
 - `docs/icon.png`: the shared app icon.
+- `release.sh`: publishes one release with both apps.
+
+## Releasing
+
+1. Set the same version in `mac/Resources/Info.plist` (`CFBundleShortVersionString`, and bump `CFBundleVersion`) and in `windows/Directory.Build.props` (`<Version>`).
+2. Add the version to both changelogs (`mac/docs/changelog.html`, `windows/docs/changelog.html`) and write `docs/whats-new.md` for it.
+3. Commit to `main` and push. The push runs the **Windows** workflow, which builds the Windows zips.
+4. Run the release script on a Mac:
+
+```bash
+bash release.sh             # builds the Mac app, fetches the Windows zips, tags v<version>, publishes
+bash release.sh --dry-run   # packages into build/release/ without tagging or publishing
+```
+
+It needs the Xcode command line tools and the GitHub CLI (`gh`) signed in.
 
 ## License
 
