@@ -130,8 +130,10 @@ struct SettingsView: View {
             .frame(height: Self.rowHeight * CGFloat(Self.maxVisibleRows) - 1)
             .padding(.vertical, -10)  // cancel the form row's own padding
             .onChange(of: model.channels) { [old = model.channels] new in
-                // Show a streamer that was just added at the end.
-                if new.count > old.count, let last = new.last { proxy.scrollTo(last, anchor: .bottom) }
+                // Show a streamer that was just added (the list is sorted, so it can land anywhere).
+                if new.count > old.count, let added = new.first(where: { !old.contains($0) }) {
+                    proxy.scrollTo(added, anchor: .center)
+                }
             }
         }
     }

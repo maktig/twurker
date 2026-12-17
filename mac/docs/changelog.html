@@ -90,6 +90,21 @@
 // Newest first. Each version: new / changed / fixed lists (HTML allowed for <b> and <kbd>).
 const RELEASES = [
   {
+    version: "1.3.0",
+    date: "2026-12-17",
+    summary: "Your streamer list stays in A to Z order, stream windows hold up to 5 tabs, and Settings and the menu are tidier.",
+    new: [],
+    changed: [
+      "<b>My Favorite Twitch Streamers</b> is always sorted A to Z. A streamer you add goes straight to its place in the list.",
+      "A stream window holds up to 5 tabs. The next live stream opens a new window, cascaded from the last one.",
+      "The menu bar menu fits the screen: online streamers come first, and the rest are under <b>More Streamers</b> when the list is long.",
+      "Settings: Title Case labels, the streamer list scrolls past 6 rows, and the window never grows taller than the screen."
+    ],
+    fixed: [
+      "Removed the duplicate mute button from the stream window's title bar."
+    ]
+  },
+  {
     version: "1.2.0",
     date: "2026-12-11",
     summary: "Twurker now has one version number on macOS and Windows. Also fixes streamers showing as offline while they're live.",

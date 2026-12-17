@@ -133,7 +133,7 @@ internal sealed class AppModel
     {
         if (ChannelName.Normalize(raw) is not string name) return $"“{raw.Trim()}” doesn't look like a Twitch channel name.";
         if (_s.Channels.Contains(name)) return $"{name} is already in the list.";
-        _s.Channels.Add(name);
+        _s.Channels = ChannelName.Sorted(_s.Channels.Append(name));
         Save();
         RaiseChanged();
         if (IsActive) RestartPolling();

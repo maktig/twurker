@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using Twurker.Core;
 
 namespace Twurker;
@@ -13,8 +14,9 @@ internal sealed class TrayIcon : IDisposable
     private readonly Action _quit;
     private readonly NotifyIcon _icon;
     private readonly ContextMenuStrip _menu = new();
-    private readonly Icon _onIcon = Ui.TrayIcon(active: true);
-    private readonly Icon _offIcon = Ui.TrayIcon(active: false);
+    private Size _iconSize;
+    private Icon? _onIcon;
+    private Icon? _offIcon;
     private AboutForm? _about;
 
     public LiveNotifier Notifier { get; }
@@ -37,7 +39,33 @@ internal sealed class TrayIcon : IDisposable
             e.Cancel = false;
         };
         _model.Changed += Refresh;
+        SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+        SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
+        LoadIcons();
         Refresh();
+    }
+
+    /// <summary>Loads the tray frames for the current tray size. Returns false if they're already loaded.</summary>
+    private bool LoadIcons()
+    {
+        var size = Ui.TrayIconSize();
+        if (size == _iconSize && _onIcon is not null) return false;
+        var (oldOn, oldOff) = (_onIcon, _offIcon);
+        _iconSize = size;
+        _onIcon = Ui.TrayIcon(active: true, size);
+        _offIcon = Ui.TrayIcon(active: false, size);
+        if (oldOn is not null) Refresh();
+        oldOn?.Dispose();
+        oldOff?.Dispose();
+        return true;
+    }
+
+    // Display scaling changes arrive as either event, depending on how they were made.
+    private void OnDisplayChanged(object? sender, EventArgs e) => LoadIcons();
+
+    private void OnPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is UserPreferenceCategory.Desktop or UserPreferenceCategory.General) LoadIcons();
     }
 
     private void Refresh()
@@ -159,11 +187,13 @@ internal sealed class TrayIcon : IDisposable
     public void Dispose()
     {
         _model.Changed -= Refresh;
+        SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+        SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         _icon.Visible = false;
         _icon.Dispose();
         _menu.Dispose();
-        _onIcon.Dispose();
-        _offIcon.Dispose();
+        _onIcon?.Dispose();
+        _offIcon?.Dispose();
         _about?.Dispose();
     }
 }

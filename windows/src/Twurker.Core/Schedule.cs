@@ -61,4 +61,8 @@ public static class ChannelName
         var ok = s.Length is >= 3 and <= 25 && s.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_');
         return ok ? s : null;
     }
+
+    /// <summary>The streamer list in the order it's shown: A to Z, no duplicates.</summary>
+    public static List<string> Sorted(IEnumerable<string> names) =>
+        names.Distinct().Order(StringComparer.Ordinal).ToList();
 }

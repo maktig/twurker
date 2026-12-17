@@ -353,6 +353,7 @@ internal sealed class SettingsForm : Form
     private void RebuildRows()
     {
         var added = _shownChannels.Count > 0 && _model.Channels.Count > _shownChannels.Count;
+        var addedAt = added ? _model.Channels.ToList().FindIndex(c => !_shownChannels.Contains(c)) : -1;
         var content = _list.Content;
         content.SuspendLayout();
         foreach (Control c in content.Controls.Cast<Control>().ToList()) c.Dispose();
@@ -385,7 +386,8 @@ internal sealed class SettingsForm : Form
         }
         content.ResumeLayout();
         _list.SetContentHeight(rowHeight * Math.Max(1, _shownChannels.Count));
-        if (added) _list.ScrollToEnd();  // show the streamer you just added
+        // Show the streamer you just added (the list is sorted, so it can land anywhere).
+        if (addedAt >= 0) _list.ScrollTo(rowHeight * addedAt - (_list.Height - rowHeight) / 2);
         if (_main.IsHandleCreated) FitToContent();
         if (added && _newChannel.IsHandleCreated) EnsureVisible(_newChannel);  // keep the Add box in view
     }

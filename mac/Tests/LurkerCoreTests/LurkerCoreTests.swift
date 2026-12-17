@@ -159,6 +159,11 @@ final class ChannelNameTests: XCTestCase {
         XCTAssertNil(ChannelName.normalize("ab"))
         XCTAssertNil(ChannelName.normalize(""))
     }
+
+    func testSorted() {
+        XCTAssertEqual(ChannelName.sorted(["zed", "abc_1", "mid", "abc", "mid"]), ["abc", "abc_1", "mid", "zed"])
+        XCTAssertEqual(ChannelName.sorted([]), [])
+    }
 }
 
 final class PreviewTests: XCTestCase {

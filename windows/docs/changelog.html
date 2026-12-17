@@ -90,6 +90,20 @@
 // Newest first. Each version: new / changed / fixed lists (HTML allowed for <b> and <kbd>).
 const RELEASES = [
   {
+    version: "1.3.0",
+    date: "2026-12-17",
+    summary: "A bigger, sharper tray icon, your streamer list in A to Z order, and up to 5 tabs per stream window.",
+    new: [],
+    changed: [
+      "<b>The tray icon fills its slot.</b> It's now the purple chat bubble with the eye on its own, drawn sharp at every display scaling, and it follows a scaling change without restarting Twurker. Gray still means polling is off.",
+      "<b>My Favorite Twitch Streamers</b> is always sorted A to Z. A streamer you add goes straight to its place in the list.",
+      "A stream window holds up to 5 tabs. The next live stream opens a new window, cascaded from the last one."
+    ],
+    fixed: [
+      "The tray icon looked too small, because it showed the whole app icon (a dark square) shrunk to tray size."
+    ]
+  },
+  {
     version: "1.2.0",
     date: "2026-12-11",
     summary: "First Windows release, with the same features and version number as Twurker 1.2.0 for macOS.",

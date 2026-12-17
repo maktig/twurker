@@ -158,6 +158,10 @@ public class ChannelNameTests
     [InlineData("", null)]
     [InlineData("ünicode", null)]
     public void Normalize(string raw, string? expected) => Assert.Equal(expected, ChannelName.Normalize(raw));
+
+    [Fact]
+    public void SortedIsAToZWithoutDuplicates() =>
+        Assert.Equal(["abc", "abc_1", "mid", "zed"], ChannelName.Sorted(["zed", "abc_1", "mid", "abc", "mid"]));
 }
 
 public class TabPlacementTests

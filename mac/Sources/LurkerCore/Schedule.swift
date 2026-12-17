@@ -62,4 +62,9 @@ public enum ChannelName {
             && s.unicodeScalars.allSatisfy { $0.isASCII }
         return ok ? s : nil
     }
+
+    /// The streamer list in the order it's shown: A to Z, no duplicates.
+    public static func sorted(_ names: [String]) -> [String] {
+        Array(Set(names)).sorted()
+    }
 }

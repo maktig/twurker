@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 
 namespace Twurker;
 
@@ -53,28 +54,45 @@ internal static class Ui
         return bmp;
     }
 
-    /// <summary>Tray icon: the app icon in color while polling, faded gray while it's off.</summary>
-    public static Icon TrayIcon(bool active)
+    /// <summary>Tray icon: a purple chat bubble with an eye while polling, gray while it's off.
+    /// It fills the whole tray slot (the app icon's dark rounded square left the glyph tiny), and
+    /// TrayOn.ico / TrayOff.ico carry hand-sized frames for 100% to 300% scaling, so the frame
+    /// for <paramref name="size"/> is drawn pixel for pixel instead of being scaled.</summary>
+    public static Icon TrayIcon(bool active, Size size)
     {
-        var size = SystemInformation.SmallIconSize;
-        if (active) return AppIcon(size);
-        using var color = AppImage(size.Width);
-        using var gray = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
-        using (var g = Graphics.FromImage(gray))
-        using (var attrs = new ImageAttributes())
-        {
-            attrs.SetColorMatrix(new ColorMatrix(
-            [
-                [0.30f, 0.30f, 0.30f, 0, 0],
-                [0.59f, 0.59f, 0.59f, 0, 0],
-                [0.11f, 0.11f, 0.11f, 0, 0],
-                [0, 0, 0, 0.6f, 0],
-                [0.15f, 0.15f, 0.15f, 0, 1],
-            ]));
-            g.DrawImage(color, new Rectangle(0, 0, size.Width, size.Height), 0, 0, size.Width, size.Height, GraphicsUnit.Pixel, attrs);
-        }
-        return Icon.FromHandle(gray.GetHicon());
+        using var stream = typeof(Ui).Assembly.GetManifestResourceStream(active ? "TrayOn.ico" : "TrayOff.ico")!;
+        return new Icon(stream, size);
     }
+
+    /// <summary>The size of a tray icon right now: the small-icon size at the primary monitor's
+    /// DPI, where the taskbar's notification area lives. Unlike SystemInformation.SmallIconSize,
+    /// this follows a scaling change made after Twurker started.</summary>
+    public static Size TrayIconSize()
+    {
+        try
+        {
+            var monitor = MonitorFromPoint(default, MonitorDefaultToPrimary);
+            if (GetDpiForMonitor(monitor, 0, out var dpi, out _) == 0 && dpi > 0)
+            {
+                var px = GetSystemMetricsForDpi(SmCxSmIcon, dpi);
+                if (px > 0) return new Size(px, px);
+            }
+        }
+        catch (Exception) { }
+        return SystemInformation.SmallIconSize;
+    }
+
+    private const int SmCxSmIcon = 49;
+    private const uint MonitorDefaultToPrimary = 1;
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromPoint(Point pt, uint flags);
+
+    [DllImport("shcore.dll")]
+    private static extern int GetDpiForMonitor(IntPtr monitor, int dpiType, out uint dpiX, out uint dpiY);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetricsForDpi(int index, uint dpi);
 
     /// <summary>A small colored dot for menu items (green online, red offline, gray otherwise).</summary>
     public static Bitmap Dot(Color color, int size = 16)

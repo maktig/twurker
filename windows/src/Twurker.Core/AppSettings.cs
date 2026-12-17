@@ -54,7 +54,7 @@ public sealed class AppSettings
         AppSettings s;
         try { s = JsonSerializer.Deserialize<AppSettings>(json, Json) ?? new AppSettings(); }
         catch (JsonException) { return new AppSettings(); }
-        s.Channels = s.Channels.Select(ChannelName.Normalize).OfType<string>().Distinct().ToList();
+        s.Channels = ChannelName.Sorted(s.Channels.Select(ChannelName.Normalize).OfType<string>());
         s.ChannelPrefs = s.ChannelPrefs.Where(kv => kv.Value is { IsDefault: false } && s.Channels.Contains(kv.Key))
             .ToDictionary(kv => kv.Key, kv => kv.Value);
         s.WatchLog ??= new WatchLog();

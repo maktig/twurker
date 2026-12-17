@@ -108,7 +108,7 @@ final class AppModel: ObservableObject {
             Key.autoWhenViewed: true,
             Key.notifyLive: true,
         ])
-        channels = defaults.stringArray(forKey: Key.channels) ?? []
+        channels = ChannelName.sorted(defaults.stringArray(forKey: Key.channels) ?? [])
         let minutes = min(defaults.integer(forKey: Key.frequency), PollFrequency.hour1.rawValue)  // older builds offered 2 hours
         frequency = PollFrequency(rawValue: minutes) ?? .min30
         startAtLogin = defaults.bool(forKey: Key.startAtLogin)
@@ -185,7 +185,7 @@ final class AppModel: ObservableObject {
             return "“\(raw)” doesn't look like a Twitch channel name."
         }
         if channels.contains(name) { return "\(name) is already in the list." }
-        channels.append(name)
+        channels = ChannelName.sorted(channels + [name])
         return nil
     }
 
